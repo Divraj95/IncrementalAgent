@@ -1,0 +1,17 @@
+Clover Downs • Artwork and type
+
+Minifantasy is an original idea by Krishna Palacio.
+Minifantasy Wildlife, Creatures, Magic and Sorcery, and UI Overhaul
+pixel artwork by Krishna Palacio. Used under the supplied commercial
+licenses. The race steward uses the Minifantasy Portrait Generator,
+with artwork by Krishna Palacio and the application by Pixel_Pincher.
+
+Additional course illustrations, runners, club insignia, score and cues
+created for Clover Downs.
+
+Pixelify Sans — Copyright 2021 The Pixelify Sans Project Authors.
+Jersey 25 — Copyright 2023 The Soft Type Project Authors.
+These typefaces use the SIL Open Font License 1.1. See the accompanying
+PixelifySans-OFL.txt and Jersey25-OFL.txt for the full licenses.
+
+Engine and third-party component notices are in Godot-notices.txt.

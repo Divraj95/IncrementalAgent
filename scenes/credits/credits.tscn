@@ -1,0 +1,56 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scenes/credits/credits.gd" id="1"]
+[ext_resource type="FontFile" path="res://art/fonts/club_body.ttf" id="2"]
+[ext_resource type="FontFile" path="res://art/fonts/club_display.ttf" id="3"]
+[ext_resource type="Texture2D" path="res://art/club_mark.png" id="4"]
+
+[sub_resource type="Theme" id="CreditsTheme"]
+default_font = ExtResource("2")
+default_font_size = 17
+
+[node name="Credits" type="AcceptDialog"]
+title = "Club credits"
+size = Vector2i(500, 345)
+min_size = Vector2i(500, 345)
+exclusive = true
+transient = true
+unresizable = true
+theme = SubResource("CreditsTheme")
+ok_button_text = "Return"
+script = ExtResource("1")
+
+[node name="Page" type="VBoxContainer" parent="."]
+theme_override_constants/separation = 12
+
+[node name="Heading" type="HBoxContainer" parent="Page"]
+theme_override_constants/separation = 14
+
+[node name="Steward" type="TextureRect" parent="Page/Heading"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(64, 64)
+texture_filter = 1
+texture = ExtResource("4")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Club" type="Label" parent="Page/Heading"]
+text = "Clover Downs"
+theme_override_fonts/font = ExtResource("3")
+theme_override_font_sizes/font_size = 40
+theme_override_colors/font_color = Color(0.95, 0.81, 0.52, 1)
+
+[node name="Art" type="Label" parent="Page"]
+text = "Minifantasy pixel artwork by Krishna Palacio.
+Wildlife • Creatures • Magic and Sorcery • UI Overhaul"
+
+[node name="Portrait" type="Label" parent="Page"]
+text = "Steward portrait made with the Minifantasy Portrait
+Generator by Krishna Palacio and Pixel_Pincher."
+
+[node name="Type" type="Label" parent="Page"]
+text = "Pixelify Sans by the Pixelify Sans Project Authors.
+Jersey 25 by the Soft Type Project Authors."
+
+[node name="Engine" type="Label" parent="Page"]
+text = "Made with Godot Engine."

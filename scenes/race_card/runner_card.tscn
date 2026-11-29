@@ -3,14 +3,11 @@
 [ext_resource type="Script" path="res://scenes/race_card/runner_card.gd" id="1_card"]
 [ext_resource type="Texture2D" path="res://art/racers/fox_portrait.png" id="2_fox"]
 
-[sub_resource type="SystemFont" id="Font_display"]
-font_names = PackedStringArray("Georgia", "Liberation Serif", "DejaVu Serif")
-font_weight = 700
-
-[sub_resource type="SystemFont" id="Font_body"]
-font_names = PackedStringArray("Inter", "Segoe UI", "Liberation Sans", "DejaVu Sans")
+[ext_resource type="FontFile" path="res://art/fonts/club_display.ttf" id="Font_display"]
+[ext_resource type="FontFile" path="res://art/fonts/club_body.ttf" id="Font_body"]
 
 [sub_resource type="StyleBoxFlat" id="Frame_normal"]
+anti_aliasing = false
 bg_color = Color(0.114, 0.192, 0.176, 1)
 border_width_left = 1
 border_width_top = 1
@@ -23,6 +20,7 @@ corner_radius_bottom_left = 4
 corner_radius_bottom_right = 4
 
 [sub_resource type="StyleBoxFlat" id="Frame_selected"]
+anti_aliasing = false
 bg_color = Color(0.173, 0.231, 0.188, 1)
 border_width_left = 2
 border_width_top = 2
@@ -35,6 +33,7 @@ corner_radius_bottom_left = 4
 corner_radius_bottom_right = 4
 
 [sub_resource type="StyleBoxFlat" id="Frame_hover"]
+anti_aliasing = false
 bg_color = Color(0.165, 0.256, 0.227, 1)
 border_width_left = 1
 border_width_top = 1
@@ -47,6 +46,7 @@ corner_radius_bottom_left = 4
 corner_radius_bottom_right = 4
 
 [sub_resource type="StyleBoxFlat" id="Frame_focus"]
+anti_aliasing = false
 draw_center = false
 border_width_left = 2
 border_width_top = 2
@@ -59,6 +59,7 @@ corner_radius_bottom_left = 4
 corner_radius_bottom_right = 4
 
 [sub_resource type="StyleBoxFlat" id="Frame_portrait"]
+anti_aliasing = false
 bg_color = Color(1, 1, 1, 1)
 corner_radius_top_left = 2
 corner_radius_top_right = 2
@@ -66,7 +67,7 @@ corner_radius_bottom_left = 2
 corner_radius_bottom_right = 2
 
 [sub_resource type="Theme" id="Theme_programme"]
-default_font = SubResource("Font_body")
+default_font = ExtResource("Font_body")
 Label/colors/font_color = Color(0.949, 0.937, 0.863, 1)
 Button/styles/normal = SubResource("Frame_normal")
 Button/styles/hover = SubResource("Frame_hover")
@@ -161,7 +162,7 @@ theme_override_constants/separation = 0
 unique_name_in_owner = true
 layout_mode = 2
 mouse_filter = 2
-theme_override_fonts/font = SubResource("Font_display")
+theme_override_fonts/font = ExtResource("Font_display")
 theme_override_font_sizes/font_size = 21
 text = "Copper Comet"
 text_overrun_behavior = 3

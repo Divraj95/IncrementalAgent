@@ -10,6 +10,8 @@ var checks := 0
 func _init() -> void:
 	test_ticket_and_restore()
 	test_progression()
+	test_other_policies()
+	test_course_rules()
 	print("Campaign checks: %d passed, %d failed" % [checks - failures, failures])
 	quit(1 if failures else 0)
 
@@ -105,3 +107,66 @@ func test_progression() -> void:
 	print("32 seeded careers: heats %d / %d / %d, race minutes %.1f / %.1f / %.1f (min / median / max)" % [
 		race_counts.front(), race_counts[16], race_counts.back(), durations.front(), durations[16], durations.back()
 	])
+
+## Compare less specialised players against the press-first baseline. Each
+## strategy consumes the same clock as the application, advanced in sections.
+func test_other_policies() -> void:
+	for policy in ["mixed", "passive"]:
+		var minutes := []
+		for seed_number in 32:
+			var career := Campaign.new(seed_number)
+			var track_seconds := 0.0
+			while not career.finished and career.total_races < 450:
+				if career.phase == "promotion":
+					career.promote()
+				if policy == "mixed":
+					var first := career.total_races % 3
+					for offset in 3:
+						career.buy_upgrade((first + offset) % 3)
+				var lane := career.total_races % 3
+				var ticket_slot := 1 if policy == "mixed" else 2
+				if not career.begin_race(lane, career.stake_options()[ticket_slot]):
+					break
+				var duration := career.race_duration()
+				track_seconds += duration
+				if policy == "mixed":
+					for section in 3:
+						career.advance((section + 0.5) * duration / 3.0 - career.elapsed)
+						var hint: String = career.call_info().hint
+						var choice := 1
+						if career.grit >= 2:
+							if hint.begins_with("Rail"):
+								choice = 0
+							elif hint.begins_with("Outside"):
+								choice = 2
+						career.make_call(choice)
+				career.advance(duration)
+				check(career.coins > 0, "Purse prevents bankruptcy")
+				career.next_card()
+			check(career.finished, "Alternative policy completes")
+			minutes.append((track_seconds + 13.0 * career.total_races) / 60.0)
+		minutes.sort()
+		print("%s policy, 13 seconds combined between heats: %.1f / %.1f / %.1f minutes" % [
+			policy, minutes.front(), minutes[16], minutes.back()
+		])
+
+
+func test_course_rules() -> void:
+	var career := Campaign.new(5)
+	var seed_save := career.to_dict()
+	# Build normal starting cards on each venue with an otherwise common seed.
+	# The campaign's public save format lets the test concentrate on the course.
+	for venue in 4:
+		var start: Dictionary = seed_save.duplicate(true)
+		start.stage = venue
+		check(career.restore(start), "Scenario save accepted")
+		check(career.begin_race(0, 4), "Venue race starts")
+		for section in 3:
+			var time: float = (section + 0.5) * career.race_duration() / 3.0
+			career.advance(time - career.elapsed)
+			var before: int = career.grit
+			var action := 1 if section == 0 else 2
+			check(career.make_call(action), "Player can choose a route at every venue")
+			var cost := 2 if venue == 2 else 1
+			var expected := mini(3, before + 1) if action == 1 else (before - cost if before >= cost else before)
+			check(career.grit == expected, "Venue grit rule respected")

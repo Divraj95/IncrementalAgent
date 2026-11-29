@@ -1,0 +1,198 @@
+[gd_scene load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://scenes/race_card/runner_card.gd" id="1_card"]
+[ext_resource type="Texture2D" path="res://art/racers/fox_portrait.png" id="2_fox"]
+
+[sub_resource type="SystemFont" id="Font_display"]
+font_names = PackedStringArray("Georgia", "Liberation Serif", "DejaVu Serif")
+font_weight = 700
+
+[sub_resource type="SystemFont" id="Font_body"]
+font_names = PackedStringArray("Inter", "Segoe UI", "Liberation Sans", "DejaVu Sans")
+
+[sub_resource type="StyleBoxFlat" id="Frame_normal"]
+bg_color = Color(0.114, 0.192, 0.176, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.220, 0.314, 0.286, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_left = 4
+corner_radius_bottom_right = 4
+
+[sub_resource type="StyleBoxFlat" id="Frame_selected"]
+bg_color = Color(0.173, 0.231, 0.188, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.918, 0.765, 0.490, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_left = 4
+corner_radius_bottom_right = 4
+
+[sub_resource type="StyleBoxFlat" id="Frame_hover"]
+bg_color = Color(0.165, 0.256, 0.227, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.537, 0.620, 0.573, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_left = 4
+corner_radius_bottom_right = 4
+
+[sub_resource type="StyleBoxFlat" id="Frame_focus"]
+draw_center = false
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.949, 0.937, 0.863, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_left = 4
+corner_radius_bottom_right = 4
+
+[sub_resource type="StyleBoxFlat" id="Frame_portrait"]
+bg_color = Color(1, 1, 1, 1)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_left = 2
+corner_radius_bottom_right = 2
+
+[sub_resource type="Theme" id="Theme_programme"]
+default_font = SubResource("Font_body")
+Label/colors/font_color = Color(0.949, 0.937, 0.863, 1)
+Button/styles/normal = SubResource("Frame_normal")
+Button/styles/hover = SubResource("Frame_hover")
+Button/styles/pressed = SubResource("Frame_selected")
+Button/styles/hover_pressed = SubResource("Frame_selected")
+Button/styles/focus = SubResource("Frame_focus")
+
+[node name="RunnerCard" type="Button"]
+custom_minimum_size = Vector2(0, 108)
+offset_right = 300.0
+offset_bottom = 108.0
+size_flags_horizontal = 3
+mouse_default_cursor_shape = 2
+focus_mode = 2
+toggle_mode = true
+button_pressed = true
+theme = SubResource("Theme_programme")
+script = ExtResource("1_card")
+
+[node name="Insets" type="MarginContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 13
+theme_override_constants/margin_right = 13
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_bottom = 8
+
+[node name="Rows" type="VBoxContainer" parent="Insets"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 2
+
+[node name="Header" type="HBoxContainer" parent="Insets/Rows"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Lane" type="Label" parent="Insets/Rows/Header"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.914, 0.670, 0.539, 1)
+theme_override_font_sizes/font_size = 10
+text = "LANE  01"
+
+[node name="SelectionMark" type="Label" parent="Insets/Rows/Header"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.918, 0.765, 0.490, 1)
+theme_override_font_sizes/font_size = 14
+text = "●"
+
+[node name="Identity" type="HBoxContainer" parent="Insets/Rows"]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="PortraitFrame" type="PanelContainer" parent="Insets/Rows/Identity"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+self_modulate = Color(0.208, 0.278, 0.220, 1)
+theme_override_styles/panel = SubResource("Frame_portrait")
+
+[node name="Portrait" type="TextureRect" parent="Insets/Rows/Identity/PortraitFrame"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(47, 47)
+layout_mode = 2
+mouse_filter = 2
+texture_filter = 1
+texture = ExtResource("2_fox")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Details" type="VBoxContainer" parent="Insets/Rows/Identity"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_constants/separation = 0
+
+[node name="RunnerName" type="Label" parent="Insets/Rows/Identity/Details"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_fonts/font = SubResource("Font_display")
+theme_override_font_sizes/font_size = 21
+text = "Copper Comet"
+text_overrun_behavior = 3
+
+[node name="Trait" type="Label" parent="Insets/Rows/Identity/Details"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.694, 0.769, 0.714, 1)
+theme_override_font_sizes/font_size = 12
+text = "Quick Feet"
+text_overrun_behavior = 3
+
+[node name="Quote" type="HBoxContainer" parent="Insets/Rows"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 4
+
+[node name="Chance" type="Label" parent="Insets/Rows/Quote"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.694, 0.769, 0.714, 1)
+theme_override_font_sizes/font_size = 12
+text = "40% form"
+
+[node name="Price" type="Label" parent="Insets/Rows/Quote"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.918, 0.765, 0.490, 1)
+theme_override_font_sizes/font_size = 15
+text = "2.40×"

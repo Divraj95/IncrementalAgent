@@ -1,6 +1,7 @@
 extends VBoxContainer
 ## This page consumes collection statistics without changing the career.
 const S = preload("res://game/ui/club_style.gd")
+const RacerArt = preload("res://game/racer_art.gd")
 const Campaign = preload("res://game/campaign.gd")
 
 const NOTES := [
@@ -36,7 +37,7 @@ func _entry_card(grid: GridContainer, index: int, entry: Dictionary) -> void:
 	panel.size_flags_horizontal = SIZE_EXPAND_FILL
 	var row := S.row(S.padding(panel, 12, 10, 12, 10), 12)
 	var picture := TextureRect.new()
-	picture.texture = load("res://art/racers/%s_portrait.png" % Campaign.SPECIES[index])
+	picture.texture = RacerArt.portrait(Campaign.SPECIES[index])
 	picture.custom_minimum_size = Vector2(58, 58)
 	picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED

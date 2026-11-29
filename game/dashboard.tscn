@@ -1,12 +1,95 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3]
 
-[ext_resource type="Script" path="res://game/dashboard.gd" id="1"]
+[ext_resource type="Theme" path="res://scenes/dashboard/clubhouse_theme.tres" id="clubhouse_theme"]
+[ext_resource type="Script" path="res://game/dashboard.gd" id="dashboard"]
+[ext_resource type="PackedScene" path="res://scenes/dashboard/sidebar.tscn" id="sidebar"]
+[ext_resource type="PackedScene" path="res://scenes/dashboard/header.tscn" id="header"]
+[ext_resource type="PackedScene" path="res://scenes/dashboard/race_board.tscn" id="race_board"]
+[ext_resource type="Script" path="res://scenes/dashboard/club_pages.gd" id="club_pages"]
+[ext_resource type="PackedScene" path="res://scenes/dashboard/handbook.tscn" id="handbook"]
+[ext_resource type="PackedScene" path="res://scenes/credits/credits.tscn" id="credits"]
+[ext_resource type="PackedScene" path="res://scenes/audio/club_audio.tscn" id="club_audio"]
 
 [node name="CloverDowns" type="Control"]
-layout_mode = 3
+theme = ExtResource("clubhouse_theme")
+script = ExtResource("dashboard")
+layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-script = ExtResource("1")
+texture_filter = 1
+
+[node name="Felt" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.0627, 0.1176, 0.1098, 1.0000)
+mouse_filter = 2
+
+[node name="Clubhouse" type="HBoxContainer" parent="."]
+theme_override_constants/separation = 0
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Sidebar" parent="Clubhouse" instance=ExtResource("sidebar")]
+unique_name_in_owner = true
+
+[node name="Programme" type="VBoxContainer" parent="Clubhouse"]
+theme_override_constants/separation = 0
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="Header" parent="Clubhouse/Programme" instance=ExtResource("header")]
+unique_name_in_owner = true
+
+[node name="PageScroll" type="ScrollContainer" parent="Clubhouse/Programme"]
+unique_name_in_owner = true
+horizontal_scroll_mode = 0
+follow_focus = true
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="PageMargins" type="MarginContainer" parent="Clubhouse/Programme/PageScroll"]
+theme_override_constants/margin_left = 30
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 30
+theme_override_constants/margin_bottom = 18
+size_flags_horizontal = 3
+
+[node name="Content" type="VBoxContainer" parent="Clubhouse/Programme/PageScroll/PageMargins"]
+theme_override_constants/separation = 0
+size_flags_horizontal = 3
+
+[node name="RaceBoard" parent="Clubhouse/Programme/PageScroll/PageMargins/Content" instance=ExtResource("race_board")]
+unique_name_in_owner = true
+
+[node name="ClubPages" type="VBoxContainer" parent="Clubhouse/Programme/PageScroll/PageMargins/Content"]
+unique_name_in_owner = true
+visible = false
+script = ExtResource("club_pages")
+theme_override_constants/separation = 12
+
+[node name="Handbook" parent="." instance=ExtResource("handbook")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Credits" parent="." instance=ExtResource("credits")]
+unique_name_in_owner = true
+
+[node name="ClubAudio" parent="." instance=ExtResource("club_audio")]
+unique_name_in_owner = true

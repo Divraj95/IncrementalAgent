@@ -32,33 +32,6 @@ border_width_top = 0
 border_width_right = 0
 border_width_bottom = 0
 
-[sub_resource type="StyleBoxFlat" id="hover"]
-bg_color = Color(0.0863, 0.1569, 0.1451, 1.0000)
-border_color = Color(0.9176, 0.7647, 0.4902, 1.0000)
-anti_aliasing = false
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-
-[sub_resource type="StyleBoxFlat" id="press"]
-bg_color = Color(0.1137, 0.1922, 0.1765, 1.0000)
-border_color = Color(0.9176, 0.7647, 0.4902, 1.0000)
-anti_aliasing = false
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-
-[sub_resource type="StyleBoxFlat" id="action_hover"]
-bg_color = Color(0.9176, 0.7647, 0.4902, 1.0000)
-border_color = Color(0.9176, 0.7647, 0.4902, 1.0000)
-anti_aliasing = false
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-
 [sub_resource type="StyleBoxFlat" id="nav_idle"]
 bg_color = Color(0.0863, 0.1569, 0.1451, 1.0000)
 border_color = Color(0.0863, 0.1569, 0.1451, 1.0000)

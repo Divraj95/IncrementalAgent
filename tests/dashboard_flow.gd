@@ -109,17 +109,21 @@ func _button(action: String) -> BaseButton:
 
 
 func _press(action: String) -> bool:
-	var button := _button(action)
+	return await _activate(_button(action), action)
+
+
+func _activate(button: BaseButton, action: String) -> bool:
 	if button == null or button.disabled:
 		return _fail("Button missing or disabled: " + action)
 	button.grab_focus()
 	if not button.has_focus():
 		return _fail("Button cannot take focus: " + action)
+	var target := button.get_viewport()
 	for down in [true, false]:
 		var key := InputEventKey.new()
 		key.keycode = KEY_ENTER
 		key.pressed = down
-		root.push_input(key, true)
+		target.push_input(key, true)
 	await process_frame
 	await process_frame
 	return true
@@ -172,6 +176,8 @@ func _test_circuit_boundaries() -> void:
 		return
 	if not _check(_labels_contain("Settled tickets"), "The championship links to the final ledger"):
 		return
+	if not await _test_new_championship():
+		return
 	# A fixed-rate headless run can outpace the audio mixing thread. Remove the
 	# scene and give the native mixer time to retire pending playback objects.
 	unload_current_scene()
@@ -180,6 +186,38 @@ func _test_circuit_boundaries() -> void:
 		await process_frame
 	print("Dashboard flow: %d checks passed." % checks)
 	quit(0)
+
+
+func _test_new_championship() -> bool:
+	var champion_heats: int = board.model.total_races
+	var archive := "user://previous-champion"
+	if not await _press("nav0") or not await _answer_replay(false):
+		return false
+	if not _check(board.model.finished and board.model.total_races == champion_heats and Storage.read_campaign(archive).is_empty(), "Cancel keeps the champion active without writing an archive"):
+		return false
+	if not await _answer_replay(true):
+		return false
+	if not _check(board.model.phase == "betting" and board.model.coins == 75 and board.model.total_races == 0, "Confirmed replay opens a new club with 75 tokens"):
+		return false
+	var previous := Storage.read_campaign(archive)
+	if not _check(previous.get("phase") == "complete" and previous.get("total_races") == champion_heats, "The completed championship is archived with its race count"):
+		return false
+	if not await _open_board():
+		return false
+	if not _check(board.model.phase == "betting" and board.model.coins == 75 and board.model.total_races == 0, "The new championship remains active after reload"):
+		return false
+	return _check(Storage.read_campaign(archive) == previous, "Reload preserves the archived champion")
+
+
+func _answer_replay(confirm: bool) -> bool:
+	if not await _press("new-championship"):
+		return false
+	for window in board.find_children("*", "ConfirmationDialog", true, false):
+		var dialog := window as ConfirmationDialog
+		if dialog.visible:
+			var button := dialog.get_ok_button() if confirm else dialog.get_cancel_button()
+			return await _activate(button, button.text)
+	return _fail("The new championship control did not open a confirmation dialog")
 
 
 func _load_settled_heat(data: Dictionary) -> bool:

@@ -23,13 +23,19 @@ The club saves locally. The Godot user-data folder is named `Clover Downs`. It c
 
 Run `tools/check.sh` for a clean import, automated tests, and a headless startup check. The script isolates test saves from real play. Override `GODOT_BIN` if the editor executable has a different name.
 
-| File | Responsibility |
+Open these resources in the Godot **FileSystem** dock to make changes.
+
+| Resource | What to edit |
 | --- | --- |
-| `game/campaign.gd` | Seeded race cards, finish order, live calls, payouts, venues and prestige |
-| `game/dashboard.gd` | Input, navigation, race presentation and saving after player actions |
-| `game/racecourse.gd` | Illustrated venues and animated runners |
-| `game/storage.gd` | Checksummed saves and interrupted-write recovery |
-| `game/club_audio.gd` | Original music, action cues and sound preference |
+| `game/dashboard.tscn` | Main scene and clubhouse layout |
+| `scenes/dashboard/race_board.tscn` | Course, betting controls, race timing and settlement layout |
+| `scenes/race/racecourse.tscn` and `runner.tscn` | Course art, animated competitors and race effects |
+| `scenes/race_card/runner_card.tscn` | Portrait, name, trait, odds and selection layout |
+| `data/runners/roster.tres` | Runner names, order, styles and collection descriptions |
+| `scenes/audio/club_audio.tscn` | Music, cue streams and the two audio players |
+| `game/campaign.gd` and `game/storage.gd` | Seeded rules and versioned local saves |
+
+The public source runs with bundled pixel art. To use the supplied Minifantasy artwork in the editor and in desktop exports, run `python3 tools/art/prepare_packs.py --packs /path/to/owned-packs`, then import in Godot. Python 3 and Pillow are required for the converter. For project organization and editing, see the [runner resource guide](data/README.md) and [asset workflow](docs/ASSETS.md).
 
 See [the handoff](docs/HANDOFF.md) for project status, [the commercial brief](docs/STEAM.md) for price research, and [asset notes](docs/ASSETS.md) for artwork and provenance.
 

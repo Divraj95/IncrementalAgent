@@ -9,6 +9,19 @@ if (( $# > 1 )); then
     echo "Usage: tools/export_desktop.sh [Godot_v4.7.2-stable_export_templates.tpz]" >&2
     exit 1
 fi
+# Source checkouts can use the original-art fallback. Licensed releases must
+# verify all prepared textures before export and again inside each shipped PCK.
+require_packs=${CLOVER_REQUIRE_PACKS:-0}
+case "$require_packs" in
+    0|1) ;;
+    *) echo "CLOVER_REQUIRE_PACKS must be 0 or 1" >&2; exit 1 ;;
+esac
+if [[ "$require_packs" == 1 || -f art/minifantasy/manifest.json ]]; then
+    python3 tools/art/verify_packs.py
+    verify_prepared_art=true
+else
+    verify_prepared_art=false
+fi
 if (( $# == 1 )); then
     # Supplying an archive selects a private editor data directory. The
     # developer's installed templates and settings stay available to their editor.
@@ -52,8 +65,24 @@ run_checked "$godot_bin" --headless --path "$repo" --export-release 'Windows x86
 run_checked "$godot_bin" --headless --path "$repo" --script tools/release/write_engine_notices.gd -- "$stage/Godot-notices.txt"
 # Launch the release itself with fresh user data; local campaigns are safe.
 run_checked env XDG_DATA_HOME="$stage/smoke-data" "$stage/linux/CloverDowns.x86_64" --headless --quit-after 45
+# Inspect the packed game from its staging directory, outside the source tree,
+# so a loose texture in the checkout cannot satisfy this check.
+asset_paths=("res://scenes/credits/credits.tscn")
+if [[ "$verify_prepared_art" == true ]]; then
+    while IFS= read -r -d '' texture; do
+        asset_paths+=("res://$texture")
+    done < <(find art/minifantasy -type f -iname '*.png' -print0)
+    if (( ${#asset_paths[@]} == 1 )); then
+        echo "No prepared game textures found in art/minifantasy" >&2
+        exit 1
+    fi
+fi
 for platform in linux windows; do
-    cp "$stage/Godot-notices.txt" "$stage/$platform/"
+    (cd "$stage/$platform" && run_checked "$godot_bin" --headless \
+        --main-pack "$stage/$platform/CloverDowns.pck" \
+        --script "$repo/tools/release/check_packed_assets.gd" -- "${asset_paths[@]}")
+    cp "$stage/Godot-notices.txt" "$repo/docs/ART_CREDITS.txt" \
+        "$repo/art/fonts/Jersey25-OFL.txt" "$repo/art/fonts/PixelifySans-OFL.txt" "$stage/$platform/"
     # A build can be run directly after extracting this directory.
     (cd "$stage/$platform" && zip -q "$stage/CloverDowns-$platform-x86_64.zip" ./*)
     unzip -tq "$stage/CloverDowns-$platform-x86_64.zip"

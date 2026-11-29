@@ -23,6 +23,18 @@ Alternatively download the official standard template archive for Godot
 tools/export_desktop.sh /path/to/Godot_v4.7.2-stable_export_templates.tpz
 ```
 
+For a release with the supplied Minifantasy art, prepare the licensed assets
+in this checkout and require the complete set during export:
+
+```sh
+CLOVER_REQUIRE_PACKS=1 tools/export_desktop.sh /path/to/Godot_v4.7.2-stable_export_templates.tpz
+```
+
+The required-pack mode needs Python 3. It checks the preparation manifest and
+its texture hashes, then loads the credits scene and each prepared PNG from
+both exported PCKs. A standard checkout without the prepared art can export
+the original-art fallback. An existing preparation manifest is always validated.
+
 The archive mode also needs `sha512sum`. It checks the archive against the
 digest from Godot's `SHA512-SUMS.txt` and extracts the two release templates
 in the ignored project editor cache. Set `GODOT_BIN` to use another path
@@ -31,7 +43,8 @@ the [Godot 4.7.2 release](https://github.com/godotengine/godot-builds/releases/t
 
 The script writes `build/CloverDowns-windows-x86_64.zip` and
 `build/CloverDowns-linux-x86_64.zip`. Both contain game data and the
-matching engine's license, bundled component attributions, and license texts.
+matching engine's license, bundled component attributions, art credits, and
+both font licenses.
 The separate PCK simplifies depot updates. Presets omit development tools,
 tests, documentation and build outputs.
 

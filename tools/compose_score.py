@@ -19,7 +19,7 @@ EIGHTH = 60 / 108 / 2
 OUT = Path(__file__).resolve().parents[1] / "art" / "audio"
 
 # One bar per row: bass, mandolin chord, melody (eighth-note offset, note, length).
-SCORE = [
+THEME = [
     (50, (62, 66, 69), [(1, 69, 1), (2, 71, 1), (3, 74, 2)]),
     (55, (62, 67, 71), [(0, 71, 3), (4, 67, 1)]),
     (52, (64, 67, 71), [(0, 64, 2), (2, 66, 1), (3, 67, 2)]),
@@ -37,6 +37,21 @@ SCORE = [
     (50, (62, 66, 69), [(0, 74, 4)]),
     (45, (61, 64, 69), [(2, 64, 1), (4, 66, 1)]),
 ]
+
+# A quieter contrasting strain moves through G and E minor, with space between
+# the phrases. The returning theme picks up a soft high mandolin arpeggio.
+TRIO = [
+    (55, (62, 67, 71), [(0, 67, 3), (4, 71, 1)]),
+    (52, (64, 67, 71), [(0, 76, 2), (3, 74, 2)]),
+    (48, (60, 64, 67), [(0, 72, 4)]),
+    (50, (62, 66, 69), [(3, 69, 1), (4, 71, 1)]),
+    (55, (62, 67, 71), [(0, 74, 2), (3, 71, 2)]),
+    (48, (60, 64, 67), [(0, 67, 3), (4, 64, 1)]),
+    (52, (64, 67, 71), [(0, 67, 3)]),
+    (45, (61, 64, 69), [(2, 64, 2), (4, 73, 1)]),
+]
+SCORE = THEME + TRIO + THEME
+
 
 
 def tone(samples, start, length, note, instrument, volume):
@@ -80,6 +95,11 @@ def compose_theme():
         tone(samples, start, 2.5 * EIGHTH, bass, "bass", .18)
         if bar % 4 != 3:
             tone(samples, start + 4 * EIGHTH, 1.4 * EIGHTH, bass + 7, "bass", .09)
+        reprise = bar >= len(THEME) + len(TRIO)
+        in_trio = len(THEME) <= bar < len(THEME) + len(TRIO)
+        if reprise:
+            for tick, pitch in ((1, chord[0]), (3, chord[1]), (5, chord[2])):
+                tone(samples, start + tick * EIGHTH, .25, pitch + 12, "pluck", .035)
         # Slightly stagger the strings of each offbeat chord.
         for beat, accent in ((2, .052), (4, .042)):
             for string, pitch in enumerate(chord):
@@ -87,7 +107,7 @@ def compose_theme():
                      .39, pitch, "pluck", accent)
         for tick, pitch, duration in melody:
             tone(samples, start + tick * EIGHTH, duration * EIGHTH * .91,
-                 pitch, "reed", .18)
+                 pitch, "pluck" if in_trio else "reed", .22 if in_trio else .18)
             # A quiet delayed reed gives the simple pulse a little distance.
             tone(samples, start + tick * EIGHTH + .125, duration * EIGHTH,
                  pitch, "reed", .025)

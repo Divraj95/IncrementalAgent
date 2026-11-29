@@ -1,0 +1,24 @@
+; Clover Downs runs without addons or platform services.
+config_version=5
+
+[application]
+config/name="Clover Downs"
+config/description="A tiny woodland racing club. Read the field, back a runner, and build a legacy."
+config/version="0.1.0"
+run/main_scene="res://game/dashboard.tscn"
+config/features=PackedStringArray("4.6", "GL Compatibility")
+config/icon="res://art/club_mark.svg"
+config/use_custom_user_dir=true
+config/custom_user_dir_name="Clover Downs"
+
+[display]
+window/size/viewport_width=1280
+window/size/viewport_height=800
+window/stretch/mode="canvas_items"
+window/stretch/aspect="keep"
+window/size/resizable=true
+
+[rendering]
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+environment/defaults/default_clear_color=Color(0.043, 0.102, 0.09, 1)

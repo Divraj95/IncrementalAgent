@@ -1,0 +1,72 @@
+[gd_resource type="Resource" script_class="RunnerRoster" load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://data/runners/runner_roster.gd" id="1_roster"]
+[ext_resource type="Script" path="res://data/runners/runner_definition.gd" id="2_runner"]
+
+[sub_resource type="Resource" id="Runner_fox"]
+resource_name = "Copper Comet"
+script = ExtResource("2_runner")
+species_key = "fox"
+display_name = "Copper Comet"
+running_style = 0
+collection_note = "Watch the bright tail at the gate."
+
+[sub_resource type="Resource" id="Runner_hare"]
+resource_name = "Clover Dash"
+script = ExtResource("2_runner")
+species_key = "hare"
+display_name = "Clover Dash"
+running_style = 1
+collection_note = "Long ears catch the starter's whistle."
+
+[sub_resource type="Resource" id="Runner_badger"]
+resource_name = "Bramble Jack"
+script = ExtResource("2_runner")
+species_key = "badger"
+display_name = "Bramble Jack"
+running_style = 2
+collection_note = "Low to the ground through the bends."
+
+[sub_resource type="Resource" id="Runner_squirrel"]
+resource_name = "Nutmeg Flash"
+script = ExtResource("2_runner")
+species_key = "squirrel"
+display_name = "Nutmeg Flash"
+running_style = 0
+collection_note = "A flash of russet on the home straight."
+
+[sub_resource type="Resource" id="Runner_boar"]
+resource_name = "Iron Truffle"
+script = ExtResource("2_runner")
+species_key = "boar"
+display_name = "Iron Truffle"
+running_style = 1
+collection_note = "Leaves two deep tracks in soft going."
+
+[sub_resource type="Resource" id="Runner_stag"]
+resource_name = "Silver Crown"
+script = ExtResource("2_runner")
+species_key = "stag"
+display_name = "Silver Crown"
+running_style = 1
+collection_note = "A silver rack above the starting rail."
+
+[sub_resource type="Resource" id="Runner_hedgehog"]
+resource_name = "Pip Thistle"
+script = ExtResource("2_runner")
+species_key = "hedgehog"
+display_name = "Pip Thistle"
+running_style = 2
+collection_note = "The smallest shadow on the track."
+
+[sub_resource type="Resource" id="Runner_wolf"]
+resource_name = "Ash Howler"
+script = ExtResource("2_runner")
+species_key = "wolf"
+display_name = "Ash Howler"
+running_style = 2
+collection_note = "Slate-grey coat, pale winter muzzle."
+
+[resource]
+script = ExtResource("1_roster")
+runners = Array[ExtResource("2_runner")]([SubResource("Runner_fox"), SubResource("Runner_hare"), SubResource("Runner_badger"), SubResource("Runner_squirrel"), SubResource("Runner_boar"), SubResource("Runner_stag"), SubResource("Runner_hedgehog"), SubResource("Runner_wolf")])

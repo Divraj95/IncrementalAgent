@@ -3,6 +3,8 @@ extends RefCounted
 ## and disk I/O. A card is derived from its career seed and completed heat count.
 
 const StudBook = preload("res://game/stud_book.gd")
+const Runner = preload("res://data/runners/runner_definition.gd")
+const ROSTER = preload("res://data/runners/roster.tres")
 const SAVE_VERSION := 1
 const VENUES := ["Clover Downs", "Bramblebank", "Saltwind Strand", "Lantern Summit"]
 const SURFACES := ["Spring turf", "Root-bound trail", "Tidal sand", "Mountain shale"]
@@ -20,11 +22,8 @@ const TOUR_RULES := [
 	"Use three different calls to accelerate on the home straight."
 ]
 const CONDITIONS := ["Firm going", "Morning mist", "Crosswind", "Rain-soft going"]
-const STYLES := ["Quick feet", "Strong stride", "Sure footing"]
+const STYLES := Runner.STYLE_NAMES
 const COLORS := ["#e69770", "#a8c9ab", "#d9bb78"]
-const SPECIES := ["fox", "hare", "badger", "squirrel", "boar", "stag", "hedgehog", "wolf"]
-const RUNNERS := ["Copper Comet", "Clover Dash", "Bramble Jack", "Nutmeg Flash", "Iron Truffle", "Silver Crown", "Pip Thistle", "Ash Howler"]
-const STYLE_IDS := [0, 1, 2, 0, 1, 1, 2, 2]
 const UPGRADE_NAMES := ["Training yard", "Press tent", "Tote office"]
 const UPGRADE_NOTES := [
 	"Your backed runner gains speed in every heat.",
@@ -45,6 +44,17 @@ const FEATURES := [
 ]
 const CALL_LABELS := ["Take rail", "Hold pace", "Go wide"]
 const LINES := ["rail", "middle", "outside"]
+
+# Compatibility views for callers that read the original public roster arrays.
+static var SPECIES: Array:
+	get:
+		return ROSTER.runners.map(func(r): return r.species_key)
+static var RUNNERS: Array:
+	get:
+		return ROSTER.runners.map(func(r): return r.display_name)
+static var STYLE_IDS: Array:
+	get:
+		return ROSTER.runners.map(func(r): return r.running_style)
 
 var coins := 75
 var stage := 0
@@ -103,7 +113,7 @@ func _draw_card() -> void:
 	_condition = rng.randi_range(0, mini(3, season + stage))
 	_favoured_style = (stage + _condition) % STYLES.size()
 	_commission = (_card_number + stage) % COMMISSIONS.size()
-	var pool := range(mini(SPECIES.size(), 3 + stage + season * 2))
+	var pool := range(mini(ROSTER.runners.size(), 3 + stage + season * 2))
 	if _card_number > 0:
 		for i in range(pool.size() - 1, 0, -1):
 			var j := rng.randi_range(0, i)
@@ -115,13 +125,13 @@ func _draw_card() -> void:
 	_section_drift.clear()
 	var total_weight := 0.0
 	for lane in 3:
-		var id: int = pool[lane]
+		var runner: Runner = ROSTER.runners[pool[lane]]
 		var weight := rng.randf_range(0.78, 1.38)
-		if STYLE_IDS[id] == _favoured_style:
+		if runner.running_style == _favoured_style:
 			weight *= 1.32
 		total_weight += weight
 		card.append({
-			"name": RUNNERS[id], "species": SPECIES[id], "trait": STYLES[STYLE_IDS[id]],
+			"name": runner.display_name, "species": runner.species_key, "trait": runner.trait_label(),
 			"chance": weight, "odds": 0.0, "color": COLORS[lane]
 		})
 		# The maximum of independent log(weight) + Gumbel noise samples a

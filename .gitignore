@@ -6,3 +6,5 @@ export_credentials.cfg
 
 # Licensed game textures are prepared locally from the supplied archives.
 /art/minifantasy/
+
+__pycache__/

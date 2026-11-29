@@ -1,0 +1,217 @@
+[gd_scene format=3]
+
+[ext_resource type="Theme" path="res://scenes/dashboard/clubhouse_theme.tres" id="clubhouse_theme"]
+[ext_resource type="Script" path="res://scenes/dashboard/sidebar.gd" id="sidebar"]
+[ext_resource type="Texture2D" path="res://art/ui/marks/crest.png" id="crest"]
+[ext_resource type="Texture2D" path="res://art/ui/marks/flag.png" id="flag"]
+[ext_resource type="Texture2D" path="res://art/ui/marks/stable.png" id="stable"]
+[ext_resource type="Texture2D" path="res://art/ui/marks/ledger.png" id="ledger"]
+[ext_resource type="Texture2D" path="res://art/ui/marks/cup.png" id="cup"]
+
+[node name="Sidebar" type="PanelContainer"]
+theme = ExtResource("clubhouse_theme")
+script = ExtResource("sidebar")
+theme_type_variation = &"RailPanel"
+custom_minimum_size = Vector2(202, 0)
+
+[node name="Insets" type="MarginContainer" parent="."]
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 20
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 19
+
+[node name="Stack" type="VBoxContainer" parent="Insets"]
+theme_override_constants/separation = 0
+
+[node name="Masthead" type="VBoxContainer" parent="Insets/Stack"]
+theme_override_constants/separation = 1
+
+[node name="Crest" type="TextureRect" parent="Insets/Stack/Masthead"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(48, 48)
+texture_filter = 1
+expand_mode = 1
+stretch_mode = 5
+mouse_filter = 2
+size_flags_vertical = 4
+metadata/symbol = "crest"
+texture = ExtResource("crest")
+self_modulate = Color(0.9176, 0.7647, 0.4902, 1.0000)
+size_flags_horizontal = 4
+
+[node name="Brand" type="Label" parent="Insets/Stack/Masthead"]
+text = "Clover Downs"
+theme_override_colors/font_color = Color(0.9490, 0.9373, 0.8627, 1.0000)
+theme_override_font_sizes/font_size = 32
+theme_type_variation = &"Headline"
+horizontal_alignment = 1
+
+[node name="Imprint" type="Label" parent="Insets/Stack/Masthead"]
+text = "RACING CLUB"
+theme_override_colors/font_color = Color(0.9176, 0.7647, 0.4902, 1.0000)
+theme_override_font_sizes/font_size = 12
+theme_type_variation = &"Eyebrow"
+horizontal_alignment = 1
+
+[node name="TopSpacing" type="Control" parent="Insets/Stack"]
+mouse_filter = 2
+custom_minimum_size = Vector2(0, 22)
+
+[node name="BrandRule" type="ColorRect" parent="Insets/Stack"]
+mouse_filter = 2
+custom_minimum_size = Vector2(0, 1)
+color = Color(0.2196, 0.3137, 0.2863, 1.0000)
+
+[node name="MenuSpacing" type="Control" parent="Insets/Stack"]
+mouse_filter = 2
+custom_minimum_size = Vector2(0, 23)
+
+[node name="MenuTitle" type="Label" parent="Insets/Stack"]
+text = "CLUBHOUSE"
+theme_override_colors/font_color = Color(0.5373, 0.6196, 0.5725, 1.0000)
+theme_override_font_sizes/font_size = 11
+theme_type_variation = &"Eyebrow"
+
+[node name="NavSpacing" type="Control" parent="Insets/Stack"]
+mouse_filter = 2
+custom_minimum_size = Vector2(0, 8)
+
+[node name="Navigation" type="VBoxContainer" parent="Insets/Stack"]
+theme_override_constants/separation = 4
+
+[node name="RaceBoard" type="Button" parent="Insets/Stack/Navigation"]
+text = "Race board"
+custom_minimum_size = Vector2(0, 41)
+mouse_default_cursor_shape = 2
+metadata/action_id = "nav0"
+theme_type_variation = &"CurrentNav"
+alignment = 0
+icon_alignment = 0
+icon = ExtResource("flag")
+theme_override_constants/h_separation = 10
+metadata/symbol = "flag"
+theme_override_font_sizes/font_size = 18
+
+[node name="Stable" type="Button" parent="Insets/Stack/Navigation"]
+text = "The stable"
+custom_minimum_size = Vector2(0, 41)
+mouse_default_cursor_shape = 2
+metadata/action_id = "nav1"
+theme_type_variation = &"NavButton"
+alignment = 0
+icon_alignment = 0
+icon = ExtResource("stable")
+theme_override_constants/h_separation = 10
+metadata/symbol = "stable"
+theme_override_font_sizes/font_size = 18
+
+[node name="Ledger" type="Button" parent="Insets/Stack/Navigation"]
+text = "Race ledger"
+custom_minimum_size = Vector2(0, 41)
+mouse_default_cursor_shape = 2
+metadata/action_id = "nav2"
+theme_type_variation = &"NavButton"
+alignment = 0
+icon_alignment = 0
+icon = ExtResource("ledger")
+theme_override_constants/h_separation = 10
+metadata/symbol = "ledger"
+theme_override_font_sizes/font_size = 18
+
+[node name="Circuits" type="Button" parent="Insets/Stack/Navigation"]
+text = "Circuits"
+custom_minimum_size = Vector2(0, 41)
+mouse_default_cursor_shape = 2
+metadata/action_id = "nav3"
+theme_type_variation = &"NavButton"
+alignment = 0
+icon_alignment = 0
+icon = ExtResource("cup")
+theme_override_constants/h_separation = 10
+metadata/symbol = "cup"
+theme_override_font_sizes/font_size = 18
+
+[node name="Space" type="Control" parent="Insets/Stack"]
+mouse_filter = 2
+size_flags_vertical = 3
+
+[node name="SeasonRule" type="ColorRect" parent="Insets/Stack"]
+mouse_filter = 2
+custom_minimum_size = Vector2(0, 1)
+color = Color(0.2196, 0.3137, 0.2863, 1.0000)
+
+[node name="SummarySpacing" type="Control" parent="Insets/Stack"]
+mouse_filter = 2
+custom_minimum_size = Vector2(0, 13)
+
+[node name="Season" type="HBoxContainer" parent="Insets/Stack"]
+theme_override_constants/separation = 6
+
+[node name="Trophy" type="TextureRect" parent="Insets/Stack/Season"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(18, 18)
+texture_filter = 1
+expand_mode = 1
+stretch_mode = 5
+mouse_filter = 2
+size_flags_vertical = 4
+metadata/symbol = "cup"
+texture = ExtResource("cup")
+self_modulate = Color(0.9176, 0.7647, 0.4902, 1.0000)
+
+[node name="SeasonIndex" type="Label" parent="Insets/Stack/Season"]
+unique_name_in_owner = true
+text = "SEASON 01"
+theme_override_colors/font_color = Color(0.9176, 0.7647, 0.4902, 1.0000)
+theme_override_font_sizes/font_size = 12
+theme_type_variation = &"Eyebrow"
+
+[node name="SeasonName" type="Label" parent="Insets/Stack"]
+unique_name_in_owner = true
+text = "County Circuit"
+theme_override_colors/font_color = Color(0.9490, 0.9373, 0.8627, 1.0000)
+theme_override_font_sizes/font_size = 23
+theme_type_variation = &"Headline"
+
+[node name="ProgressSpacing" type="Control" parent="Insets/Stack"]
+mouse_filter = 2
+custom_minimum_size = Vector2(0, 8)
+
+[node name="Progress" type="HBoxContainer" parent="Insets/Stack"]
+theme_override_constants/separation = 4
+
+[node name="Circuit1" type="ColorRect" parent="Insets/Stack/Progress"]
+color = Color(0.9176, 0.7647, 0.4902, 1.0000)
+custom_minimum_size = Vector2(0, 3)
+size_flags_horizontal = 3
+
+[node name="Circuit2" type="ColorRect" parent="Insets/Stack/Progress"]
+color = Color(0.2196, 0.3137, 0.2863, 1.0000)
+custom_minimum_size = Vector2(0, 3)
+size_flags_horizontal = 3
+
+[node name="Circuit3" type="ColorRect" parent="Insets/Stack/Progress"]
+color = Color(0.2196, 0.3137, 0.2863, 1.0000)
+custom_minimum_size = Vector2(0, 3)
+size_flags_horizontal = 3
+
+[node name="Circuit4" type="ColorRect" parent="Insets/Stack/Progress"]
+color = Color(0.2196, 0.3137, 0.2863, 1.0000)
+custom_minimum_size = Vector2(0, 3)
+size_flags_horizontal = 3
+
+[node name="StatsSpacing" type="Control" parent="Insets/Stack"]
+mouse_filter = 2
+custom_minimum_size = Vector2(0, 5)
+
+[node name="VenueCount" type="Label" parent="Insets/Stack"]
+unique_name_in_owner = true
+text = "Circuit 1 of 4"
+theme_override_colors/font_color = Color(0.6941, 0.7686, 0.7137, 1.0000)
+theme_override_font_sizes/font_size = 14
+
+[node name="Fame" type="Label" parent="Insets/Stack"]
+unique_name_in_owner = true
+text = "0 / 44 fame"
+theme_override_colors/font_color = Color(0.9176, 0.7647, 0.4902, 1.0000)
+theme_override_font_sizes/font_size = 14

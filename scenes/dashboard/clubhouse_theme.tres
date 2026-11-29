@@ -1,0 +1,141 @@
+[gd_resource type="Theme" format=3]
+
+[ext_resource type="FontFile" path="res://art/fonts/club_body.ttf" id="body"]
+[ext_resource type="FontFile" path="res://art/fonts/club_display.ttf" id="display"]
+
+[ext_resource type="StyleBoxTexture" path="res://art/ui/button.tres" id="skin_button"]
+[ext_resource type="StyleBoxTexture" path="res://art/ui/hover.tres" id="skin_hover"]
+[ext_resource type="StyleBoxTexture" path="res://art/ui/pressed.tres" id="skin_pressed"]
+[ext_resource type="StyleBoxTexture" path="res://art/ui/focus.tres" id="skin_focus"]
+[ext_resource type="StyleBoxTexture" path="res://art/ui/primary.tres" id="skin_primary"]
+[ext_resource type="StyleBoxTexture" path="res://art/ui/panel.tres" id="skin_panel"]
+
+[sub_resource type="FontVariation" id="caps"]
+base_font = ExtResource("body")
+spacing_glyph = 1
+
+[sub_resource type="StyleBoxFlat" id="rail"]
+bg_color = Color(0.0863, 0.1569, 0.1451, 1.0000)
+border_color = Color(0.0863, 0.1569, 0.1451, 1.0000)
+anti_aliasing = false
+border_width_left = 0
+border_width_top = 0
+border_width_right = 0
+border_width_bottom = 0
+
+[sub_resource type="StyleBoxFlat" id="flat"]
+bg_color = Color(0.0627, 0.1176, 0.1098, 1.0000)
+border_color = Color(0.0627, 0.1176, 0.1098, 1.0000)
+anti_aliasing = false
+border_width_left = 0
+border_width_top = 0
+border_width_right = 0
+border_width_bottom = 0
+
+[sub_resource type="StyleBoxFlat" id="hover"]
+bg_color = Color(0.0863, 0.1569, 0.1451, 1.0000)
+border_color = Color(0.9176, 0.7647, 0.4902, 1.0000)
+anti_aliasing = false
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+
+[sub_resource type="StyleBoxFlat" id="press"]
+bg_color = Color(0.1137, 0.1922, 0.1765, 1.0000)
+border_color = Color(0.9176, 0.7647, 0.4902, 1.0000)
+anti_aliasing = false
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+
+[sub_resource type="StyleBoxFlat" id="action_hover"]
+bg_color = Color(0.9176, 0.7647, 0.4902, 1.0000)
+border_color = Color(0.9176, 0.7647, 0.4902, 1.0000)
+anti_aliasing = false
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+
+[sub_resource type="StyleBoxFlat" id="nav_idle"]
+bg_color = Color(0.0863, 0.1569, 0.1451, 1.0000)
+border_color = Color(0.0863, 0.1569, 0.1451, 1.0000)
+anti_aliasing = false
+border_width_left = 0
+border_width_top = 0
+border_width_right = 0
+border_width_bottom = 0
+
+[sub_resource type="StyleBoxFlat" id="nav_active"]
+bg_color = Color(0.1137, 0.1922, 0.1765, 1.0000)
+border_color = Color(0.9176, 0.7647, 0.4902, 1.0000)
+anti_aliasing = false
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+
+[resource]
+default_font = ExtResource("body")
+default_font_size = 16
+Label/colors/font_color = Color(0.9490, 0.9373, 0.8627, 1.0000)
+Headline/base_type = &"Label"
+Headline/fonts/font = ExtResource("display")
+Eyebrow/base_type = &"Label"
+Eyebrow/fonts/font = SubResource("caps")
+PanelContainer/styles/panel = ExtResource("skin_panel")
+RailPanel/base_type = &"PanelContainer"
+RailPanel/styles/panel = SubResource("rail")
+FlatPanel/base_type = &"PanelContainer"
+FlatPanel/styles/panel = SubResource("flat")
+Button/styles/normal = ExtResource("skin_button")
+Button/styles/hover = ExtResource("skin_hover")
+Button/styles/focus = ExtResource("skin_focus")
+Button/styles/pressed = ExtResource("skin_hover")
+Button/colors/font_color = Color(0.9490, 0.9373, 0.8627, 1.0000)
+Button/colors/font_focus_color = Color(0.9490, 0.9373, 0.8627, 1.0000)
+Button/colors/font_hover_color = Color(0.9490, 0.9373, 0.8627, 1.0000)
+Button/colors/font_pressed_color = Color(0.9490, 0.9373, 0.8627, 1.0000)
+Button/colors/font_hover_pressed_color = Color(0.9490, 0.9373, 0.8627, 1.0000)
+ActionButton/base_type = &"Button"
+ActionButton/styles/normal = ExtResource("skin_primary")
+ActionButton/styles/hover = ExtResource("skin_hover")
+ActionButton/styles/focus = ExtResource("skin_focus")
+ActionButton/styles/pressed = ExtResource("skin_hover")
+ActionButton/colors/font_color = Color(0.0627, 0.1176, 0.1098, 1.0000)
+ActionButton/colors/font_focus_color = Color(0.0627, 0.1176, 0.1098, 1.0000)
+ActionButton/colors/font_hover_color = Color(0.0627, 0.1176, 0.1098, 1.0000)
+ActionButton/colors/font_pressed_color = Color(0.0627, 0.1176, 0.1098, 1.0000)
+ActionButton/colors/font_hover_pressed_color = Color(0.0627, 0.1176, 0.1098, 1.0000)
+NavButton/base_type = &"Button"
+NavButton/styles/normal = SubResource("nav_idle")
+NavButton/styles/hover = ExtResource("skin_hover")
+NavButton/styles/focus = ExtResource("skin_focus")
+NavButton/styles/pressed = ExtResource("skin_hover")
+NavButton/colors/font_color = Color(0.6941, 0.7686, 0.7137, 1.0000)
+NavButton/colors/font_focus_color = Color(0.6941, 0.7686, 0.7137, 1.0000)
+NavButton/colors/font_hover_color = Color(0.6941, 0.7686, 0.7137, 1.0000)
+NavButton/colors/font_pressed_color = Color(0.6941, 0.7686, 0.7137, 1.0000)
+NavButton/colors/font_hover_pressed_color = Color(0.6941, 0.7686, 0.7137, 1.0000)
+CurrentNav/base_type = &"Button"
+CurrentNav/styles/normal = SubResource("nav_active")
+CurrentNav/styles/hover = ExtResource("skin_hover")
+CurrentNav/styles/focus = ExtResource("skin_focus")
+CurrentNav/styles/pressed = ExtResource("skin_hover")
+CurrentNav/colors/font_color = Color(0.9176, 0.7647, 0.4902, 1.0000)
+CurrentNav/colors/font_focus_color = Color(0.9176, 0.7647, 0.4902, 1.0000)
+CurrentNav/colors/font_hover_color = Color(0.9176, 0.7647, 0.4902, 1.0000)
+CurrentNav/colors/font_pressed_color = Color(0.9176, 0.7647, 0.4902, 1.0000)
+CurrentNav/colors/font_hover_pressed_color = Color(0.9176, 0.7647, 0.4902, 1.0000)
+ChosenStake/base_type = &"Button"
+ChosenStake/styles/normal = ExtResource("skin_pressed")
+ChosenStake/styles/hover = ExtResource("skin_hover")
+ChosenStake/styles/focus = ExtResource("skin_focus")
+ChosenStake/styles/pressed = ExtResource("skin_hover")
+ChosenStake/colors/font_color = Color(0.9176, 0.7647, 0.4902, 1.0000)
+ChosenStake/colors/font_focus_color = Color(0.9176, 0.7647, 0.4902, 1.0000)
+ChosenStake/colors/font_hover_color = Color(0.9176, 0.7647, 0.4902, 1.0000)
+ChosenStake/colors/font_pressed_color = Color(0.9176, 0.7647, 0.4902, 1.0000)
+ChosenStake/colors/font_hover_pressed_color = Color(0.9176, 0.7647, 0.4902, 1.0000)

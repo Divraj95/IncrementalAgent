@@ -1,0 +1,93 @@
+[gd_scene format=3]
+
+[ext_resource type="Theme" path="res://scenes/dashboard/clubhouse_theme.tres" id="clubhouse_theme"]
+[ext_resource type="Script" path="res://scenes/dashboard/header.gd" id="header"]
+[ext_resource type="Texture2D" path="res://art/ui/marks/coin.png" id="coin"]
+[ext_resource type="Texture2D" path="res://art/ui/marks/sound.png" id="sound"]
+[ext_resource type="Texture2D" path="res://art/ui/marks/help.png" id="help"]
+
+[node name="Header" type="VBoxContainer"]
+theme = ExtResource("clubhouse_theme")
+script = ExtResource("header")
+theme_override_constants/separation = 0
+
+[node name="Insets" type="MarginContainer" parent="."]
+theme_override_constants/margin_left = 30
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 30
+theme_override_constants/margin_bottom = 10
+
+[node name="Toolbar" type="HBoxContainer" parent="Insets"]
+theme_override_constants/separation = 10
+
+[node name="HomeCrumb" type="Label" parent="Insets/Toolbar"]
+text = "CLUBHOUSE"
+theme_override_colors/font_color = Color(0.5373, 0.6196, 0.5725, 1.0000)
+theme_override_font_sizes/font_size = 12
+theme_type_variation = &"Eyebrow"
+
+[node name="Slash" type="Label" parent="Insets/Toolbar"]
+text = "/"
+theme_override_colors/font_color = Color(0.5373, 0.6196, 0.5725, 1.0000)
+theme_override_font_sizes/font_size = 14
+
+[node name="PageCrumb" type="Label" parent="Insets/Toolbar"]
+unique_name_in_owner = true
+text = "RACE BOARD"
+theme_override_colors/font_color = Color(0.9490, 0.9373, 0.8627, 1.0000)
+theme_override_font_sizes/font_size = 12
+theme_type_variation = &"Eyebrow"
+
+[node name="Space" type="Control" parent="Insets/Toolbar"]
+mouse_filter = 2
+size_flags_horizontal = 3
+
+[node name="Coin" type="TextureRect" parent="Insets/Toolbar"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(21, 21)
+texture_filter = 1
+expand_mode = 1
+stretch_mode = 5
+mouse_filter = 2
+size_flags_vertical = 4
+metadata/symbol = "coin"
+texture = ExtResource("coin")
+self_modulate = Color(0.9176, 0.7647, 0.4902, 1.0000)
+
+[node name="Wallet" type="Label" parent="Insets/Toolbar"]
+unique_name_in_owner = true
+text = "75"
+theme_override_colors/font_color = Color(0.9490, 0.9373, 0.8627, 1.0000)
+theme_override_font_sizes/font_size = 20
+
+[node name="Denomination" type="Label" parent="Insets/Toolbar"]
+text = "tokens"
+theme_override_colors/font_color = Color(0.6941, 0.7686, 0.7137, 1.0000)
+theme_override_font_sizes/font_size = 15
+
+[node name="Sound" type="Button" parent="Insets/Toolbar"]
+unique_name_in_owner = true
+text = ""
+custom_minimum_size = Vector2(34, 34)
+mouse_default_cursor_shape = 2
+metadata/action_id = "Toggle audio"
+tooltip_text = "Toggle audio"
+accessibility_name = "Toggle audio"
+icon_alignment = 1
+icon = ExtResource("sound")
+
+[node name="Handbook" type="Button" parent="Insets/Toolbar"]
+unique_name_in_owner = true
+text = ""
+custom_minimum_size = Vector2(34, 34)
+mouse_default_cursor_shape = 2
+metadata/action_id = "How to play"
+tooltip_text = "How to play"
+accessibility_name = "How to play"
+icon_alignment = 1
+icon = ExtResource("help")
+
+[node name="Divider" type="ColorRect" parent="."]
+mouse_filter = 2
+custom_minimum_size = Vector2(0, 1)
+color = Color(0.2196, 0.3137, 0.2863, 1.0000)

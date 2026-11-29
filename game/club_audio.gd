@@ -19,6 +19,7 @@ const CUE_GAIN_DB := -6.0
 var _music := AudioStreamPlayer.new()
 var _cue := AudioStreamPlayer.new()
 var _muted := false
+var _has_output := false
 
 
 func _ready() -> void:
@@ -27,6 +28,11 @@ func _ready() -> void:
 		_muted = settings.get_value("audio", "muted", false) == true
 	add_child(_music)
 	add_child(_cue)
+	# Dedicated/headless processes have no audience. Starting a stream there
+	# can also leave an Ogg playback queued when the dummy driver shuts down.
+	_has_output = DisplayServer.get_name() != "headless"
+	if not _has_output:
+		return
 	# Duplicate before enabling loop playback, as imported resources are shared.
 	var score := MUSIC.duplicate() as AudioStreamOggVorbis
 	score.loop = true
@@ -56,7 +62,7 @@ func set_muted(value: bool) -> void:
 
 ## Use a single cue channel so rapid UI input cannot stack up loud sounds.
 func play_cue(cue_name: String) -> void:
-	if _muted or not CUES.has(cue_name):
+	if _muted or not _has_output or not CUES.has(cue_name):
 		return
 	_cue.stream = CUES[cue_name]
 	_cue.play()

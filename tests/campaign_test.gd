@@ -41,10 +41,12 @@ func test_ticket_and_restore() -> void:
 	check(not career.call_info().is_empty(), "First call opens")
 	check(career.make_call(0), "Active call accepted")
 	check(not career.make_call(1), "Same segment cannot be called twice")
+	check(career.last_call_note.contains("Grit 2 → 1"), "Live response shows the grit spent")
 	var resumed := Campaign.new(1)
 	check(resumed.restore(json_roundtrip(career.to_dict())), "Resume active heat from JSON")
 	check(resumed.card == career.card and resumed.positions() == career.positions(), "Deterministic race on load")
 	check(resumed.grit == career.grit and resumed.call_info().is_empty(), "Call replayed on resume")
+	check(resumed.last_call_note == career.last_call_note, "Live call feedback restored")
 	career.advance(99)
 	resumed.advance(99)
 	check(resumed.last_result == career.last_result and resumed.coins == career.coins, "Settlement matches uninterrupted heat")
@@ -59,6 +61,7 @@ func test_ticket_and_restore() -> void:
 	early_promotion.phase = "promotion"
 	check(not career.restore(early_promotion), "A local venue cannot skip directly to promotion")
 	check(career.next_card(), "Print next ticket")
+	check(career.last_call_note.is_empty(), "New heat clears old call feedback")
 	check(resumed.restore(json_roundtrip(career.to_dict())), "Resume between heats after JSON number conversion")
 	check(career.stake_options()[0] <= career.coins, "Another ticket remains affordable")
 

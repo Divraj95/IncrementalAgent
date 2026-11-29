@@ -43,6 +43,7 @@ const FEATURES := [
 	["A deep sandbar", "Wind off the sea", "The tidal channel"],
 	["Loose shale", "The lantern switchback", "The summit ridge"]
 ]
+const CALL_LABELS := ["Take rail", "Hold pace", "Go wide"]
 const LINES := ["rail", "middle", "outside"]
 
 var coins := 75
@@ -60,6 +61,7 @@ var pick := -1
 var stake := 0
 var split := 0
 var grit := 2
+var last_call_note := ""
 var card: Array = []
 var last_result: Dictionary = {}
 var ledger: Array = []
@@ -140,6 +142,7 @@ func _draw_card() -> void:
 	stake = 0
 	split = 0
 	grit = 2
+	last_call_note = ""
 
 func stake_options() -> Array:
 	# Small tickets remain affordable after a losing streak.
@@ -186,7 +189,7 @@ func call_info() -> Dictionary:
 	# The middle line is represented by Hold, a free opportunity to recover.
 	var cue := ["Rail bonus", "Hold, then surge", "Wide costs 2", "Double last call"][stage] as String
 	return {
-		"prompt": FEATURES[stage][section], "options": ["Take rail", "Hold pace", "Go wide"],
+		"prompt": FEATURES[stage][section], "options": CALL_LABELS,
 		"hint": "%s clear · %d grit · %s" % [LINES[clear_line].capitalize(), grit, cue]
 	}
 
@@ -201,13 +204,17 @@ func _apply_call(section: int, index: int) -> void:
 	_calls[section] = index
 	var clear: bool = _best_lines[section] == index
 	var gain := 0.0
+	var grit_before := grit
+	var outcome: String
 	if index == 1:
 		grit = mini(3, grit + 1)
+		outcome = "Clear middle" if clear else "Pace held"
 		gain = 0.18 if clear else 0.025
 	else:
 		var cost := 2 if stage == 2 and index == 2 else 1
 		if grit >= cost:
 			grit -= cost
+			outcome = "Clean surge" if clear else "Crowded line"
 			gain = 0.36 if clear else -0.10
 			if clear and (stage == 0 and index == 0):
 				gain += 0.22
@@ -217,9 +224,11 @@ func _apply_call(section: int, index: int) -> void:
 				gain += 0.38
 		else:
 			gain = -0.12
+			outcome = "Short of grit"
 	_boost += gain * 2.0 if stage == 3 and section == 2 else gain
 	if season == 3 and _calls.has(0) and _calls.has(1) and _calls.has(2):
 		_boost += 0.48
+	last_call_note = "%s · %s · Grit %d → %d" % [CALL_LABELS[index], outcome, grit_before, grit]
 
 func _score(lane: int) -> float:
 	var score: float = _finish_scores[lane]

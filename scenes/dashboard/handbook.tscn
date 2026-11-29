@@ -1,0 +1,145 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scenes/dashboard/handbook.gd" id="1_script"]
+[ext_resource type="Theme" path="res://scenes/dashboard/clubhouse_theme.tres" id="2_theme"]
+[ext_resource type="Texture2D" path="res://art/ui/marks/crest.png" id="3_crest"]
+[ext_resource type="FontFile" path="res://art/fonts/club_display.ttf" id="4_display"]
+[ext_resource type="StyleBox" path="res://art/ui/panel.tres" id="5_panel"]
+
+[node name="Handbook" type="ColorRect"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 0
+color = Color(0.027, 0.067, 0.059, 0.92)
+texture_filter = 1
+theme = ExtResource("2_theme")
+script = ExtResource("1_script")
+
+[node name="Center" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Page" type="PanelContainer" parent="Center"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(612, 0)
+theme_override_styles/panel = ExtResource("5_panel")
+
+[node name="Margins" type="MarginContainer" parent="Center/Page"]
+layout_mode = 2
+theme_override_constants/margin_left = 22
+theme_override_constants/margin_right = 22
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_bottom = 18
+
+[node name="Body" type="VBoxContainer" parent="Center/Page/Margins"]
+layout_mode = 2
+theme_override_constants/separation = 11
+
+[node name="TitleRow" type="HBoxContainer" parent="Center/Page/Margins/Body"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="Steward" type="TextureRect" parent="Center/Page/Margins/Body/TitleRow"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(64, 64)
+size_flags_vertical = 4
+texture = ExtResource("3_crest")
+texture_filter = 1
+expand_mode = 1
+stretch_mode = 5
+
+[node name="TitleText" type="VBoxContainer" parent="Center/Page/Margins/Body/TitleRow"]
+layout_mode = 2
+size_flags_vertical = 4
+size_flags_horizontal = 3
+theme_override_constants/separation = 0
+
+[node name="Guide" type="Label" parent="Center/Page/Margins/Body/TitleRow/TitleText"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.918, 0.765, 0.490, 1)
+theme_override_font_sizes/font_size = 15
+text = "MEMBER HANDBOOK"
+
+[node name="Title" type="Label" parent="Center/Page/Margins/Body/TitleRow/TitleText"]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("4_display")
+theme_override_font_sizes/font_size = 37
+text = "How to play"
+
+[node name="Ticket" type="Label" parent="Center/Page/Margins/Body"]
+layout_mode = 2
+text = "Pick a runner and a token stake. Form estimates the chance to win before training, prestige and race calls. A winning ticket returns the quoted multiplier, including the stake."
+autowrap_mode = 3
+
+[node name="Race" type="Label" parent="Center/Page/Margins/Body"]
+layout_mode = 2
+text = "Read the clear-line cue at each bend. Taking the rail or going wide spends grit. Holding pace restores one grit. Each finish earns a grant and fame. A commission brings extra fame."
+autowrap_mode = 3
+
+[node name="Tour" type="Label" parent="Center/Page/Margins/Body"]
+layout_mode = 2
+text = "Buy facilities between heats and earn fame to reach the next venue. Prestige after the fourth venue to enter a new season. Win the fourth season to finish the championship."
+autowrap_mode = 3
+
+[node name="Separator" type="HSeparator" parent="Center/Page/Margins/Body"]
+layout_mode = 2
+
+[node name="Shortcuts" type="Label" parent="Center/Page/Margins/Body"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.918, 0.765, 0.490, 1)
+theme_override_font_sizes/font_size = 16
+text = "1–3   Runner or race call    •    Space   Place ticket or continue\nH   Handbook    •    M   Sound    •    Esc   Close handbook"
+autowrap_mode = 3
+
+[node name="SaveInfo" type="Label" parent="Center/Page/Margins/Body"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.694, 0.769, 0.714, 1)
+theme_override_font_sizes/font_size = 16
+text = "Progress saves after decisions and during races. Opening the handbook pauses the race."
+autowrap_mode = 3
+
+[node name="Actions" type="HBoxContainer" parent="Center/Page/Margins/Body"]
+layout_mode = 2
+alignment = 2
+theme_override_constants/separation = 10
+
+[node name="CreditsButton" type="Button" parent="Center/Page/Margins/Body/Actions"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(92, 40)
+text = "Credits"
+mouse_default_cursor_shape = 2
+focus_next = NodePath("../ReturnButton")
+focus_previous = NodePath("../ReturnButton")
+focus_neighbor_top = NodePath("../ReturnButton")
+focus_neighbor_bottom = NodePath("../ReturnButton")
+focus_neighbor_left = NodePath("../ReturnButton")
+focus_neighbor_right = NodePath("../ReturnButton")
+metadata/action_id = "handbook-credits"
+
+[node name="ReturnButton" type="Button" parent="Center/Page/Margins/Body/Actions"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(180, 40)
+theme_type_variation = &"ActionButton"
+text = "Return to clubhouse"
+mouse_default_cursor_shape = 2
+focus_next = NodePath("../CreditsButton")
+focus_previous = NodePath("../CreditsButton")
+focus_neighbor_top = NodePath("../CreditsButton")
+focus_neighbor_bottom = NodePath("../CreditsButton")
+focus_neighbor_left = NodePath("../CreditsButton")
+focus_neighbor_right = NodePath("../CreditsButton")
+metadata/action_id = "handbook-close"
+
+[connection signal="pressed" from="Center/Page/Margins/Body/Actions/CreditsButton" to="." method="_on_credits_pressed"]
+[connection signal="pressed" from="Center/Page/Margins/Body/Actions/ReturnButton" to="." method="_on_return_pressed"]

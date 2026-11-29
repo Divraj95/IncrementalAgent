@@ -25,6 +25,9 @@ var tab := 0
 var help_open := false
 var call_signature := ""
 var save_clock := 0.0
+var standings_clock := 0.0
+var sector_bars: Array[ProgressBar] = []
+var position_labels: Array[Label] = []
 var save_failed := false
 var feedback := ""
 var narrow := false
@@ -71,7 +74,12 @@ func _process(delta: float) -> void:
 		save_clock = 0.0
 		_save()
 	if is_instance_valid(course):
-		course.set_progress(model.positions(), true)
+		var positions: Array = model.positions()
+		course.set_progress(positions, true)
+		standings_clock += delta
+		if standings_clock >= 0.25:
+			standings_clock = 0.0
+			_refresh_standings(positions)
 	if is_instance_valid(clock_label):
 		clock_label.text = "%.0f s   /   %.0f s" % [model.elapsed, model.race_duration()]
 	var info: Dictionary = model.call_info()
@@ -92,6 +100,8 @@ func _render() -> void:
 	course = null
 	clock_label = null
 	call_area = null
+	sector_bars.clear()
+	position_labels.clear()
 	paper = S.panel(self, S.INK, Color.TRANSPARENT, 0)
 	paper.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var shell := S.row(paper, 0)
@@ -200,8 +210,11 @@ func _icon_button(parent: Control, icon: String, hint: String, action: Callable)
 	btn.custom_minimum_size = Vector2(32, 32)
 	btn.tooltip_text = hint
 	btn.accessibility_name = hint
-	var node := Mark.make(btn, icon, 18, S.MUTED) as Control
-	node.set_anchors_and_offsets_preset(PRESET_CENTER)
+	var center := CenterContainer.new()
+	btn.add_child(center)
+	center.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	center.mouse_filter = MOUSE_FILTER_IGNORE
+	Mark.make(center, icon, 18, S.MUTED)
 	return btn
 
 func _gap(parent: Control, length: int, vertical := true) -> void:
@@ -254,6 +267,7 @@ func _race_page() -> void:
 		"racing":
 			call_area = S.col(main, 10)
 			_render_live_actions()
+			_standings_panel()
 		"result": _result_panel()
 		"promotion", "complete": _promotion_panel(main)
 
@@ -285,6 +299,13 @@ func _betting_panel() -> void:
 			btn.add_theme_stylebox_override("normal", S.box(Color("#48513a"), S.GOLD))
 			S.set_button_ink(btn, S.GOLD)
 	S.spring(bar)
+	if not narrow:
+		var estimate := roundi(float(amounts[stake_slot]) * float(model.card[selected].odds))
+		var quote := S.col(bar, 0)
+		quote.size_flags_vertical = SIZE_SHRINK_CENTER
+		S.label(quote, "BASE RETURN", 9, S.FAINT, "caps")
+		S.label(quote, "%d tokens" % estimate, 14, S.TEXT, "bold")
+		_gap(bar, 8, false)
 	var go := S.button(bar, "Place ticket   →", _begin, true)
 	go.set_meta("action_id", "place-ticket")
 	go.custom_minimum_size = Vector2(146 if narrow else 178, 40)
@@ -334,10 +355,13 @@ func _runner_card(parent: Control, index: int) -> void:
 
 func _course_note() -> void:
 	var note: Dictionary = model.stage_info()
-	var facts := S.col(main, 3)
-	S.para(facts, str(note.brief), 13)
-	if not str(note.get("commission", "")).is_empty():
-		S.para(facts, str(note.commission), 13, S.GOLD)
+	var notes := S.row(main, 22)
+	for item in [["GOING", note.brief], ["COMMISSION", note.commission]]:
+		var line := S.row(notes, 7)
+		line.size_flags_horizontal = SIZE_EXPAND_FILL
+		S.label(line, str(item[0]), 9, S.GOLD, "caps")
+		var description := S.para(line, str(item[1]), 13)
+		description.size_flags_horizontal = SIZE_EXPAND_FILL
 
 func _render_live_actions() -> void:
 	for child in call_area.get_children():
@@ -362,8 +386,51 @@ func _render_live_actions() -> void:
 			var btn := S.button(options, str(info.options[i]), _call_runner.bind(i))
 			btn.set_meta("action_id", "call%d" % i)
 			btn.size_flags_horizontal = SIZE_EXPAND_FILL
+	var receipt = model.get("last_call_note")
+	if receipt is String and not receipt.is_empty():
+		S.para(body, receipt, 14, S.GOLD)
 	if not feedback.is_empty():
 		S.para(body, feedback, 13, S.GOLD)
+
+## Each bar covers one third of the route. Updating only text and range values
+## leaves keyboard focus and the animated course intact while the order changes.
+func _standings_panel() -> void:
+	var lines := S.col(main, 7)
+	var heading := S.row(lines)
+	S.label(heading, "Running order", 22, S.TEXT, "display")
+	S.spring(heading)
+	S.label(heading, "DISTANCE RUN", 10, S.FAINT, "caps")
+	var sections := S.row(lines, 5)
+	for i in 3:
+		var sector := ProgressBar.new()
+		sector.custom_minimum_size.y = 5
+		sector.size_flags_horizontal = SIZE_EXPAND_FILL
+		sector.show_percentage = false
+		sector.max_value = 1.0
+		sector.step = 0.001
+		sector.add_theme_stylebox_override("background", S.box(S.LINE, Color.TRANSPARENT, 1, 0))
+		sector.add_theme_stylebox_override("fill", S.box(S.GOLD, Color.TRANSPARENT, 1, 0))
+		sections.add_child(sector)
+		sector_bars.append(sector)
+	var order := S.row(lines, 8)
+	for rank in 3:
+		var column := S.col(order, 1)
+		column.size_flags_horizontal = SIZE_EXPAND_FILL
+		S.label(column, ["1ST", "2ND", "3RD"][rank], 10, S.FAINT, "caps")
+		position_labels.append(S.label(column, "", 16, S.TEXT, "bold"))
+	_refresh_standings(model.positions())
+
+func _refresh_standings(positions: Array) -> void:
+	if position_labels.size() != 3:
+		return
+	var race_fraction: float = model.elapsed / model.race_duration()
+	var order := [0, 1, 2]
+	order.sort_custom(func(a: int, b: int): return positions[a] > positions[b])
+	for i in 3:
+		sector_bars[i].value = clampf(race_fraction * 3.0 - i, 0.0, 1.0)
+		var lane: int = order[i]
+		position_labels[i].text = model.card[lane].name
+		position_labels[i].add_theme_color_override("font_color", S.GOLD if lane == model.pick else S.TEXT)
 
 func _result_panel() -> void:
 	var result: Dictionary = model.last_result
@@ -559,10 +626,10 @@ func _begin() -> void:
 
 func _call_runner(index: int) -> void:
 	if not help_open and model.make_call(index):
-		feedback = "Call received."
+		feedback = ""
 		club_audio.play_cue("call")
 		_save()
-		_render()
+		_render_live_actions()
 
 func _next() -> void:
 	var prior_stage: int = model.stage

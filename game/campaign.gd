@@ -426,20 +426,9 @@ static func _valid_save(data: Dictionary) -> bool:
 		return false
 	if typeof(data.get("elapsed")) not in [TYPE_INT, TYPE_FLOAT]:
 		return false
-	var duration: float = 26.0 if data.card_number == 0 else 40.0 + 1.5 * (data.stage + data.season)
-	if not is_finite(data.elapsed) or data.elapsed < 0 or data.elapsed > duration:
-		return false
-	if data.wins > data.total_races:
+	if not _valid_race_state(data):
 		return false
 	var settled: bool = data.phase in ["result", "promotion", "complete"]
-	if data.card_number + int(settled) != data.total_races:
-		return false
-	if data.phase == "betting" and (data.pick != -1 or data.stake != 0 or data.elapsed != 0 or data.coins < 1):
-		return false
-	if data.phase != "betting" and (data.pick < 0 or data.stake < 1):
-		return false
-	if settled and data.elapsed != duration:
-		return false
 	if not data.get("last_result") is Dictionary or not data.get("ledger") is Array or data.ledger.size() > 24:
 		return false
 	if settled or not data.last_result.is_empty():
@@ -458,4 +447,29 @@ static func _valid_save(data: Dictionary) -> bool:
 		for key in ["payout", "grant", "stake"]:
 			if not _integer(entry.get(key), 0, 2147483647):
 				return false
+	return true
+
+## A valid save may be between cards, on the track, at settlement or at one
+## of the two tour boundaries. Keep these combinations safe before restoring.
+static func _valid_race_state(data: Dictionary) -> bool:
+	var duration := 26.0 if data.card_number == 0 else 40.0 + 1.5 * (int(data.stage) + int(data.season))
+	if not is_finite(data.elapsed) or data.elapsed < 0 or data.elapsed > duration:
+		return false
+	if data.wins > data.total_races:
+		return false
+	var settled: bool = data.phase in ["result", "promotion", "complete"]
+	if data.card_number + int(settled) != data.total_races:
+		return false
+	if data.phase == "betting":
+		return data.pick == -1 and data.stake == 0 and data.elapsed == 0 and data.coins > 0 and data.calls.count(-1) == 3
+	if data.pick < 0 or data.stake < 1:
+		return false
+	if data.phase == "racing":
+		return data.elapsed < duration
+	if data.elapsed != duration:
+		return false
+	if data.phase in ["promotion", "complete"]:
+		if data.stage != VENUES.size() - 1:
+			return false
+		return (data.season == TOURS.size() - 1) == (data.phase == "complete")
 	return true

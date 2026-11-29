@@ -55,6 +55,9 @@ func test_ticket_and_restore() -> void:
 	var malformed := career.to_dict()
 	malformed.upgrades[0] = "invalid"
 	check(not career.restore(malformed) and career.coins == settled, "Invalid save leaves the current game intact")
+	var early_promotion := career.to_dict()
+	early_promotion.phase = "promotion"
+	check(not career.restore(early_promotion), "A local venue cannot skip directly to promotion")
 	check(career.next_card(), "Print next ticket")
 	check(career.stake_options()[0] <= career.coins, "Another ticket remains affordable")
 

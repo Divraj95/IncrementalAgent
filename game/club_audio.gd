@@ -66,3 +66,13 @@ func play_cue(cue_name: String) -> void:
 		return
 	_cue.stream = CUES[cue_name]
 	_cue.play()
+
+
+## The audio server retires Ogg voices on its mixer thread. A desktop close
+## gives it time to release that voice before Godot tears down the audio bus.
+func stop_for_shutdown() -> void:
+	_has_output = false
+	_music.stop()
+	_music.stream = null
+	_cue.stop()
+	_cue.stream = null

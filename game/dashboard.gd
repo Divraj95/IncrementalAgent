@@ -17,6 +17,7 @@ const GLYPHS = ["flag", "stable", "ledger", "cup"]
 var model = Campaign.new()
 var previous_champion: Dictionary = {}
 var club_audio = ClubAudio.new()
+var closing := false
 var paper: Control
 var main: VBoxContainer
 var course: Control
@@ -45,6 +46,7 @@ func _ready() -> void:
 		feedback = "The saved programme could not be read. A new meet is open."
 	if model.phase in ["racing", "result"]:
 		selected = model.pick
+	get_tree().auto_accept_quit = false
 	add_child(club_audio)
 	narrow = size.x < 1070
 	resized.connect(_on_size_changed)
@@ -61,7 +63,17 @@ func _save() -> void:
 	save_failed = not Storage.write_campaign(model.to_dict())
 
 func _notification(what: int) -> void:
-	if what in [NOTIFICATION_WM_CLOSE_REQUEST, NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_APPLICATION_FOCUS_OUT] and is_node_ready():
+	if not is_node_ready() or closing:
+		return
+	if what == NOTIFICATION_WM_CLOSE_REQUEST:
+		closing = true
+		_save()
+		process_mode = Node.PROCESS_MODE_DISABLED
+		club_audio.stop_for_shutdown()
+		# Let the mixer drain independently of the game's time scale.
+		await get_tree().create_timer(0.25, true, false, true).timeout
+		get_tree().quit()
+	elif what in [NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_APPLICATION_FOCUS_OUT]:
 		_save()
 
 func _process(delta: float) -> void:

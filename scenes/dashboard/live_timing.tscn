@@ -1,0 +1,176 @@
+[gd_scene format=3]
+
+[ext_resource type="Theme" path="res://scenes/dashboard/clubhouse_theme.tres" id="clubhouse_theme"]
+[ext_resource type="Script" path="res://scenes/dashboard/live_timing.gd" id="live_timing"]
+
+[node name="LiveTiming" type="VBoxContainer"]
+theme = ExtResource("clubhouse_theme")
+script = ExtResource("live_timing")
+theme_override_constants/separation = 10
+
+[node name="RaceCall" type="PanelContainer" parent="."]
+theme_type_variation = &"PanelContainer"
+
+[node name="Insets" type="MarginContainer" parent="RaceCall"]
+theme_override_constants/margin_left = 17
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 17
+theme_override_constants/margin_bottom = 14
+
+[node name="Instructions" type="VBoxContainer" parent="RaceCall/Insets"]
+theme_override_constants/separation = 6
+
+[node name="TitleRow" type="HBoxContainer" parent="RaceCall/Insets/Instructions"]
+theme_override_constants/separation = 8
+
+[node name="Eyebrow" type="Label" parent="RaceCall/Insets/Instructions/TitleRow"]
+text = "TRACKSIDE CALL"
+theme_override_colors/font_color = Color(0.9176, 0.7647, 0.4902, 1.0000)
+theme_override_font_sizes/font_size = 12
+theme_type_variation = &"Eyebrow"
+
+[node name="Space" type="Control" parent="RaceCall/Insets/Instructions/TitleRow"]
+mouse_filter = 2
+size_flags_horizontal = 3
+
+[node name="Ticket" type="Label" parent="RaceCall/Insets/Instructions/TitleRow"]
+unique_name_in_owner = true
+text = "TICKET  4   •   Copper Comet"
+theme_override_colors/font_color = Color(0.6941, 0.7686, 0.7137, 1.0000)
+theme_override_font_sizes/font_size = 14
+
+[node name="Prompt" type="Label" parent="RaceCall/Insets/Instructions"]
+unique_name_in_owner = true
+text = "The field is running"
+theme_override_colors/font_color = Color(0.9490, 0.9373, 0.8627, 1.0000)
+theme_override_font_sizes/font_size = 25
+theme_type_variation = &"Headline"
+
+[node name="Hint" type="Label" parent="RaceCall/Insets/Instructions"]
+unique_name_in_owner = true
+text = "Watch for the clear line."
+theme_override_colors/font_color = Color(0.6941, 0.7686, 0.7137, 1.0000)
+theme_override_font_sizes/font_size = 16
+autowrap_mode = 3
+
+[node name="Calls" type="HBoxContainer" parent="RaceCall/Insets/Instructions"]
+theme_override_constants/separation = 8
+
+[node name="Call1" type="Button" parent="RaceCall/Insets/Instructions/Calls"]
+text = "Take rail"
+custom_minimum_size = Vector2(0, 38)
+mouse_default_cursor_shape = 2
+metadata/action_id = "call0"
+size_flags_horizontal = 3
+
+[node name="Call2" type="Button" parent="RaceCall/Insets/Instructions/Calls"]
+text = "Hold pace"
+custom_minimum_size = Vector2(0, 38)
+mouse_default_cursor_shape = 2
+metadata/action_id = "call1"
+size_flags_horizontal = 3
+
+[node name="Call3" type="Button" parent="RaceCall/Insets/Instructions/Calls"]
+text = "Go wide"
+custom_minimum_size = Vector2(0, 38)
+mouse_default_cursor_shape = 2
+metadata/action_id = "call2"
+size_flags_horizontal = 3
+
+[node name="Receipt" type="Label" parent="RaceCall/Insets/Instructions"]
+unique_name_in_owner = true
+text = ""
+theme_override_colors/font_color = Color(0.9176, 0.7647, 0.4902, 1.0000)
+theme_override_font_sizes/font_size = 16
+autowrap_mode = 3
+
+[node name="TimingHeader" type="HBoxContainer" parent="."]
+theme_override_constants/separation = 8
+
+[node name="Title" type="Label" parent="TimingHeader"]
+text = "Running order"
+theme_override_colors/font_color = Color(0.9490, 0.9373, 0.8627, 1.0000)
+theme_override_font_sizes/font_size = 24
+theme_type_variation = &"Headline"
+
+[node name="Space" type="Control" parent="TimingHeader"]
+mouse_filter = 2
+size_flags_horizontal = 3
+
+[node name="Distance" type="Label" parent="TimingHeader"]
+text = "DISTANCE RUN"
+theme_override_colors/font_color = Color(0.5373, 0.6196, 0.5725, 1.0000)
+theme_override_font_sizes/font_size = 12
+theme_type_variation = &"Eyebrow"
+
+[node name="Sectors" type="HBoxContainer" parent="."]
+theme_override_constants/separation = 5
+
+[node name="Section1" type="ProgressBar" parent="Sectors"]
+custom_minimum_size = Vector2(0, 5)
+max_value = 1.0
+step = 0.001
+show_percentage = false
+size_flags_horizontal = 3
+
+[node name="Section2" type="ProgressBar" parent="Sectors"]
+custom_minimum_size = Vector2(0, 5)
+max_value = 1.0
+step = 0.001
+show_percentage = false
+size_flags_horizontal = 3
+
+[node name="Section3" type="ProgressBar" parent="Sectors"]
+custom_minimum_size = Vector2(0, 5)
+max_value = 1.0
+step = 0.001
+show_percentage = false
+size_flags_horizontal = 3
+
+[node name="RunningOrder" type="HBoxContainer" parent="."]
+theme_override_constants/separation = 8
+
+[node name="Place1" type="VBoxContainer" parent="RunningOrder"]
+theme_override_constants/separation = 0
+size_flags_horizontal = 3
+
+[node name="Rank" type="Label" parent="RunningOrder/Place1"]
+text = "1ST"
+theme_override_colors/font_color = Color(0.5373, 0.6196, 0.5725, 1.0000)
+theme_override_font_sizes/font_size = 12
+theme_type_variation = &"Eyebrow"
+
+[node name="Runner" type="Label" parent="RunningOrder/Place1"]
+text = "Copper Comet"
+theme_override_colors/font_color = Color(0.9490, 0.9373, 0.8627, 1.0000)
+theme_override_font_sizes/font_size = 18
+
+[node name="Place2" type="VBoxContainer" parent="RunningOrder"]
+theme_override_constants/separation = 0
+size_flags_horizontal = 3
+
+[node name="Rank" type="Label" parent="RunningOrder/Place2"]
+text = "2ND"
+theme_override_colors/font_color = Color(0.5373, 0.6196, 0.5725, 1.0000)
+theme_override_font_sizes/font_size = 12
+theme_type_variation = &"Eyebrow"
+
+[node name="Runner" type="Label" parent="RunningOrder/Place2"]
+text = "Bramble Jack"
+theme_override_colors/font_color = Color(0.9490, 0.9373, 0.8627, 1.0000)
+theme_override_font_sizes/font_size = 18
+
+[node name="Place3" type="VBoxContainer" parent="RunningOrder"]
+theme_override_constants/separation = 0
+size_flags_horizontal = 3
+
+[node name="Rank" type="Label" parent="RunningOrder/Place3"]
+text = "3RD"
+theme_override_colors/font_color = Color(0.5373, 0.6196, 0.5725, 1.0000)
+theme_override_font_sizes/font_size = 12
+theme_type_variation = &"Eyebrow"
+
+[node name="Runner" type="Label" parent="RunningOrder/Place3"]
+text = "Clover Dash"
+theme_override_colors/font_color = Color(0.9490, 0.9373, 0.8627, 1.0000)
+theme_override_font_sizes/font_size = 18

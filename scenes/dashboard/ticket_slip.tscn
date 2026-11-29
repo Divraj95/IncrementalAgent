@@ -1,0 +1,95 @@
+[gd_scene format=3]
+
+[ext_resource type="Theme" path="res://scenes/dashboard/clubhouse_theme.tres" id="clubhouse_theme"]
+[ext_resource type="Script" path="res://scenes/dashboard/ticket_slip.gd" id="ticket_slip"]
+[ext_resource type="Texture2D" path="res://art/ui/marks/ticket.png" id="ticket"]
+
+[node name="TicketSlip" type="PanelContainer"]
+theme = ExtResource("clubhouse_theme")
+script = ExtResource("ticket_slip")
+
+[node name="Insets" type="MarginContainer" parent="."]
+theme_override_constants/margin_left = 14
+theme_override_constants/margin_top = 9
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 9
+
+[node name="Slip" type="HBoxContainer" parent="Insets"]
+theme_override_constants/separation = 9
+
+[node name="Ticket" type="TextureRect" parent="Insets/Slip"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(22, 22)
+texture_filter = 1
+expand_mode = 1
+stretch_mode = 5
+mouse_filter = 2
+size_flags_vertical = 4
+metadata/symbol = "ticket"
+texture = ExtResource("ticket")
+self_modulate = Color(0.9176, 0.7647, 0.4902, 1.0000)
+
+[node name="StakeHeading" type="VBoxContainer" parent="Insets/Slip"]
+theme_override_constants/separation = 0
+
+[node name="Caption" type="Label" parent="Insets/Slip/StakeHeading"]
+text = "TICKET STAKE"
+theme_override_colors/font_color = Color(0.9176, 0.7647, 0.4902, 1.0000)
+theme_override_font_sizes/font_size = 12
+theme_type_variation = &"Eyebrow"
+
+[node name="Currency" type="Label" parent="Insets/Slip/StakeHeading"]
+text = "Club tokens"
+theme_override_colors/font_color = Color(0.6941, 0.7686, 0.7137, 1.0000)
+theme_override_font_sizes/font_size = 14
+
+[node name="Stakes" type="HBoxContainer" parent="Insets/Slip"]
+theme_override_constants/separation = 6
+
+[node name="Stake1" type="Button" parent="Insets/Slip/Stakes"]
+text = "4"
+custom_minimum_size = Vector2(49, 40)
+mouse_default_cursor_shape = 2
+metadata/action_id = "stake0"
+theme_type_variation = &"ChosenStake"
+
+[node name="Stake2" type="Button" parent="Insets/Slip/Stakes"]
+text = "10"
+custom_minimum_size = Vector2(49, 40)
+mouse_default_cursor_shape = 2
+metadata/action_id = "stake1"
+theme_type_variation = &"Button"
+
+[node name="Stake3" type="Button" parent="Insets/Slip/Stakes"]
+text = "20"
+custom_minimum_size = Vector2(49, 40)
+mouse_default_cursor_shape = 2
+metadata/action_id = "stake2"
+theme_type_variation = &"Button"
+
+[node name="Space" type="Control" parent="Insets/Slip"]
+mouse_filter = 2
+size_flags_horizontal = 3
+
+[node name="Return" type="VBoxContainer" parent="Insets/Slip"]
+theme_override_constants/separation = 0
+
+[node name="Caption" type="Label" parent="Insets/Slip/Return"]
+text = "BASE RETURN"
+theme_override_colors/font_color = Color(0.5373, 0.6196, 0.5725, 1.0000)
+theme_override_font_sizes/font_size = 11
+theme_type_variation = &"Eyebrow"
+
+[node name="Quote" type="Label" parent="Insets/Slip/Return"]
+unique_name_in_owner = true
+text = "11 tokens"
+theme_override_colors/font_color = Color(0.9490, 0.9373, 0.8627, 1.0000)
+theme_override_font_sizes/font_size = 16
+
+[node name="PlaceTicket" type="Button" parent="Insets/Slip"]
+unique_name_in_owner = true
+text = "Place ticket   →"
+custom_minimum_size = Vector2(160, 41)
+mouse_default_cursor_shape = 2
+metadata/action_id = "place-ticket"
+theme_type_variation = &"ActionButton"

@@ -5,6 +5,8 @@ extends Control
 const S = preload("res://game/ui/club_style.gd")
 const Mark = preload("res://game/ui/club_mark.gd")
 const Campaign = preload("res://game/campaign.gd")
+const Honours = preload("res://game/championship_honours.gd")
+const ARCHIVE := "user://previous-champion"
 const Course = preload("res://game/racecourse.gd")
 const Storage = preload("res://game/storage.gd")
 const ClubAudio = preload("res://game/club_audio.gd")
@@ -13,6 +15,7 @@ const TABS = ["Race board", "The stable", "Race ledger", "Circuits"]
 const GLYPHS = ["flag", "stable", "ledger", "cup"]
 
 var model = Campaign.new()
+var previous_champion: Dictionary = {}
 var club_audio = ClubAudio.new()
 var paper: Control
 var main: VBoxContainer
@@ -36,6 +39,7 @@ var scroll_by_tab := [0, 0, 0, 0, 0]
 
 func _ready() -> void:
 	# A restored race retains its original ticket and exact progress.
+	previous_champion = Storage.read_campaign(ARCHIVE)
 	var stored: Dictionary = Storage.read_campaign()
 	if not stored.is_empty() and not model.restore(stored):
 		feedback = "The saved programme could not be read. A new meet is open."
@@ -461,6 +465,10 @@ func _promotion_panel(parent: Control) -> void:
 	S.label(title, "Club champion" if model.finished else "Circuit honours", 31, S.TEXT, "display")
 	if model.finished:
 		S.para(body, "The four-season championship is yours. Your results, stud book and stable remain in the clubhouse.", 16)
+		var honours := Honours.new()
+		body.add_child(honours)
+		honours.build(model)
+		honours.new_career_confirmed.connect(_start_another_career)
 		var recap := S.button(body, "View race ledger", _navigate.bind(2))
 		recap.set_meta("action_id", "champion-ledger")
 		recap.custom_minimum_size.x = 155
@@ -472,6 +480,28 @@ func _promotion_panel(parent: Control) -> void:
 		btn.set_meta("action_id", "promote")
 		btn.custom_minimum_size.x = 195
 		btn.size_flags_horizontal = SIZE_SHRINK_BEGIN
+
+func _start_another_career() -> void:
+	# Archive first. If either write fails, keep the championship open and
+	# let the player retry. The two journals each retain a complete checkpoint.
+	if not model.finished:
+		return
+	var completed: Dictionary = model.to_dict()
+	var fresh := Campaign.new()
+	if not Storage.write_campaign(completed, ARCHIVE) or not Storage.write_campaign(fresh.to_dict()):
+		save_failed = true
+		_render()
+		return
+	previous_champion = completed
+	model = fresh
+	save_failed = false
+	selected = 0
+	stake_slot = 0
+	tab = 0
+	scroll_by_tab.fill(0)
+	feedback = "A new county meet is open. Your last championship is recorded in Circuits."
+	club_audio.play_cue("gate")
+	_render()
 
 func _stable_page() -> void:
 	_heading("CLUBHOUSE   /   FACILITIES", "The stable")
@@ -555,6 +585,12 @@ func _circuits_page() -> void:
 			S.rule(body)
 	S.para(main, str(info.get("course_rule", info.brief)), 15)
 	S.para(main, str(info.get("tour_rule", "")), 15)
+	if not previous_champion.is_empty():
+		S.rule(main)
+		S.label(main, "Last championship", 21, S.GOLD, "display")
+		S.para(main, "%d heats  ·  %d winning tickets  ·  %d tokens at retirement" % [
+			previous_champion.get("total_races", 0), previous_champion.get("wins", 0), previous_champion.get("coins", 0)
+		], 14)
 	if model.phase in ["promotion", "complete"]:
 		_promotion_panel(main)
 

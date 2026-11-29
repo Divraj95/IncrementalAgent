@@ -461,7 +461,7 @@ static func _valid_race_state(data: Dictionary) -> bool:
 	if data.card_number + int(settled) != data.total_races:
 		return false
 	if data.phase == "betting":
-		return data.pick == -1 and data.stake == 0 and data.elapsed == 0 and data.coins > 0 and data.calls.count(-1) == 3
+		return data.pick == -1 and data.stake == 0 and data.elapsed == 0 and data.coins > 0 and _valid_triplet(data.calls, -1, -1)
 	if data.pick < 0 or data.stake < 1:
 		return false
 	if data.phase == "racing":

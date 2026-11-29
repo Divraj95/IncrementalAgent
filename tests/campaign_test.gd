@@ -59,6 +59,7 @@ func test_ticket_and_restore() -> void:
 	early_promotion.phase = "promotion"
 	check(not career.restore(early_promotion), "A local venue cannot skip directly to promotion")
 	check(career.next_card(), "Print next ticket")
+	check(resumed.restore(json_roundtrip(career.to_dict())), "Resume between heats after JSON number conversion")
 	check(career.stake_options()[0] <= career.coins, "Another ticket remains affordable")
 
 

@@ -4,7 +4,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 engine=${GODOT_BIN:-godot}
-scratch_dir=$(mktemp -d)
+scratch_dir=$(mktemp -d /tmp/clover-dashboard-XXXXXX)
 trap 'rm -rf -- "$scratch_dir"' EXIT
 export XDG_DATA_HOME="$scratch_dir/data"
 export XDG_CACHE_HOME="$scratch_dir/cache"
@@ -28,6 +28,6 @@ run_engine() {
 run_engine --import
 for test_file in tests/*.gd; do
     echo "Running $test_file"
-    run_engine --script "$test_file"
+    run_engine --fixed-fps 60 --script "$test_file"
 done
 run_engine --quit-after 5

@@ -37,7 +37,7 @@ def fallback(kind):
     return image
 
 
-def prepare_local(archive):
+def prepare_local(archive: Path, output: Path = LOCAL):
     source_name = "_Minifantasy_UI_Overhaul_Assets/Classic_Minifantasy_UI/_Classic_UI.png"
     with ZipFile(archive) as pack:
         matches = [name for name in pack.namelist() if name.endswith("/" + source_name)]
@@ -57,7 +57,7 @@ def prepare_local(archive):
             "e7bc78":LIGHT, "cd9858":GLINT,
         }),
     }
-    LOCAL.mkdir(parents=True, exist_ok=True)
+    output.mkdir(parents=True, exist_ok=True)
     for name, (rect, palette) in patches.items():
         patch = sheet.crop(rect).resize((24,24), Image.Resampling.NEAREST)
         for y in range(patch.height):
@@ -66,7 +66,7 @@ def prepare_local(archive):
                 if a:
                     tone = palette[f"{r:02x}{g:02x}{b:02x}"]
                     patch.putpixel((x,y),(tone,tone,tone,a))
-        patch.save(LOCAL / f"{name}_mask.png")
+        patch.save(output / f"{name}_mask.png")
 
 
 def tint(mask, face, edge, focus):

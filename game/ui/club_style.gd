@@ -14,38 +14,85 @@ const GOLD := Color("#eac37d")
 const CORAL := Color("#f29b78")
 const MINT := Color("#a8d3a2")
 
-static var faces := {}
+const BODY_FACE = preload("res://art/fonts/club_body.ttf")
+const DISPLAY_FACE = preload("res://art/fonts/club_display.ttf")
+static var skins: Dictionary = {}
+static var masks: Dictionary = {}
+
 
 static func face(kind: String) -> Font:
-	if faces.has(kind):
-		return faces[kind]
-	var font := SystemFont.new()
-	if kind == "display":
-		font.font_names = PackedStringArray(["Georgia", "Liberation Serif", "DejaVu Serif"])
-		font.font_weight = 700
-	elif kind == "mono":
-		font.font_names = PackedStringArray(["Consolas", "Liberation Mono", "DejaVu Sans Mono"])
-	else:
-		font.font_names = PackedStringArray(["Inter", "Segoe UI", "Liberation Sans", "DejaVu Sans"])
-		font.font_weight = 650 if kind in ["bold", "caps"] else 400
-	var result := FontVariation.new()
-	result.base_font = font
-	if kind == "caps":
-		result.spacing_glyph = 2
-	faces[kind] = result
-	return result
+	return DISPLAY_FACE if kind == "display" else BODY_FACE
 
-static func box(fill: Color, border := Color.TRANSPARENT, corners := 4, width := 1) -> StyleBoxFlat:
-	var style := StyleBoxFlat.new()
-	style.bg_color = fill
-	style.border_color = border
-	style.set_border_width_all(width)
-	style.set_corner_radius_all(corners)
-	style.content_margin_left = 0
-	style.content_margin_right = 0
-	style.content_margin_top = 0
-	style.content_margin_bottom = 0
+
+static func _mask(kind: String) -> Image:
+	if masks.has(kind):
+		return masks[kind]
+	var imported := "res://art/minifantasy/ui/%s_mask.png" % kind
+	var fallback := "res://art/ui/%s_mask.png" % kind
+	var texture: Texture2D = load(imported if ResourceLoader.exists(imported) else fallback)
+	var image := texture.get_image()
+	image.convert(Image.FORMAT_RGBA8)
+	masks[kind] = image
+	return image
+
+
+static func _skin(kind: String, fill: Color, border: Color) -> StyleBoxTexture:
+	# The masks preserve each artist's pixel pattern. Map their six intensity
+	# bands to the current card or button palette once per distinct treatment.
+	var key := "%s/%s/%s" % [kind, fill.to_html(), border.to_html()]
+	if skins.has(key):
+		return skins[key]
+	var edge := fill.darkened(0.26) if border.a == 0 else border
+	var palette := {
+		16: edge, 48: edge.darkened(0.2), 80: fill.lerp(edge, 0.62),
+		128: fill, 176: fill.lightened(0.12), 224: edge.lerp(GOLD, 0.65)
+	}
+	var image: Image = _mask(kind).duplicate()
+	for y in image.get_height():
+		for x in image.get_width():
+			var pixel := image.get_pixel(x, y)
+			if pixel.a > 0.0:
+				image.set_pixel(x, y, palette.get(roundi(pixel.r * 255), fill))
+	var style := StyleBoxTexture.new()
+	style.texture = ImageTexture.create_from_image(image)
+	for side in [SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM]:
+		style.set_texture_margin(side, 6.0)
+		style.set_content_margin(side, 0.0)
+	style.draw_center = fill.a > 0.0
+	skins[key] = style
 	return style
+
+
+static func box(fill: Color, border := Color.TRANSPARENT, corners := 4, width := 1) -> StyleBox:
+	if width <= 0 or corners <= 1:
+		# Flat fills behind gauges can be narrower than a single corner tile.
+		var flat := StyleBoxFlat.new()
+		flat.bg_color = fill
+		flat.anti_aliasing = false
+		return flat
+	return _skin("panel", fill, border)
+
+
+static func apply_to_theme(theme: Theme) -> void:
+	# The editor theme contains baked fallback skins. Install the locally
+	# licensed nine-patches once at startup so every themed scene shares them.
+	theme.default_font = BODY_FACE
+	theme.set_stylebox("panel", "PanelContainer", _skin("panel", PANEL, LINE))
+	theme.set_stylebox("panel", "Panel", _skin("panel", PANEL, LINE))
+	theme.set_stylebox("normal", "Button", _skin("button", RAISED, LINE))
+	theme.set_stylebox("hover", "Button", _skin("button", LINE, GOLD))
+	theme.set_stylebox("pressed", "Button", _skin("button", RAIL, GOLD))
+	theme.set_stylebox("disabled", "Button", _skin("button", RAIL, LINE))
+	theme.set_stylebox("focus", "Button", _skin("panel", Color.TRANSPARENT, TEXT))
+	theme.set_stylebox("normal", "ActionButton", _skin("button", CORAL, CORAL.darkened(0.35)))
+	theme.set_stylebox("hover", "ActionButton", _skin("button", CORAL.lightened(0.10), GOLD))
+	theme.set_stylebox("pressed", "ActionButton", _skin("button", CORAL.darkened(0.12), GOLD))
+	theme.set_stylebox("focus", "ActionButton", _skin("panel", Color.TRANSPARENT, TEXT))
+	for nav in ["NavButton", "CurrentNav"]:
+		theme.set_stylebox("hover", nav, _skin("button", LINE, GOLD))
+		theme.set_stylebox("pressed", nav, _skin("button", RAIL, GOLD))
+		theme.set_stylebox("focus", nav, _skin("panel", Color.TRANSPARENT, TEXT))
+
 
 static func panel(parent: Control, fill: Color, border := Color.TRANSPARENT, corners := 4) -> PanelContainer:
 	var node := PanelContainer.new()
@@ -116,13 +163,12 @@ static func button(parent: Control, value: String, action: Callable, primary := 
 	var fill := CORAL if primary else PANEL
 	var foreground := INK if primary else TEXT
 	set_button_ink(node, foreground)
-	node.add_theme_stylebox_override("normal", box(fill, fill if primary else LINE, 4))
-	node.add_theme_stylebox_override("hover", box(fill.lightened(0.09), GOLD if primary else FAINT))
-	node.add_theme_stylebox_override("pressed", box(fill.darkened(0.12), GOLD))
-	node.add_theme_stylebox_override("disabled", box(PANEL, LINE))
+	node.add_theme_stylebox_override("normal", _skin("button", fill, fill.darkened(0.35) if primary else LINE))
+	node.add_theme_stylebox_override("hover", _skin("button", fill.lightened(0.09), GOLD if primary else FAINT))
+	node.add_theme_stylebox_override("pressed", _skin("button", fill.darkened(0.12), GOLD))
+	node.add_theme_stylebox_override("disabled", _skin("button", PANEL, LINE))
 	node.add_theme_color_override("font_disabled_color", FAINT)
-	var focus := box(Color.TRANSPARENT, TEXT, 4, 2)
-	focus.draw_center = false
+	var focus := _skin("panel", Color.TRANSPARENT, TEXT)
 	node.add_theme_stylebox_override("focus", focus)
 	node.custom_minimum_size = Vector2(0, 38)
 	node.pressed.connect(action)

@@ -20,3 +20,11 @@ The supplied Minifantasy packs each contain a CommercialLicense.txt. They permit
 For a later private production pass, Wildlife includes walking fox, badger, hedgehog and squirrel animations. Creatures includes wolves. Magic and Sorcery includes buff effects. UI Overhaul includes panels, buttons and cursors. These packs were inspected in the upload directory. The committed racer PNGs are generated from the original polygon definitions in this repository.
 
 The supplied chiptune WAV archive exceeded the 32 MiB attachment transfer limit. Its tracks and license were unavailable for inspection. The current score comes from the project's own composition.
+
+## Clubhouse controls and typography
+
+The dashboard uses a stepped pixel frame and a raised button cut from the licensed Minifantasy UI Overhaul v1.0 Classic sheet. The private import extracts two 48 × 48 source regions and reduces each to 24 × 24. A six-color mask retains the corner pixel pattern. At startup the theme maps those bands to the club palette for each control state. Six-pixel nine-patch margins keep the corners intact as buttons expand.
+
+To rebuild the licensed UI locally, run `python tools/art/import_ui.py "/path/to/Minifantasy_UI _Overhaul_v1.0.zip"` and import the project in Godot. The private textures live under the ignored `art/minifantasy/ui/` directory. With no argument the importer regenerates the committed original skin fallbacks, the twelve HUD glyphs and the application crest. An ordinary clone can run directly with these fallback assets.
+
+The interface uses Jersey 25 for headings and Pixelify Sans for body text, distributed under the accompanying SIL Open Font Licenses in `art/fonts/`.

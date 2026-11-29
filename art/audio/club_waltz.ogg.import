@@ -12,8 +12,8 @@ dest_files=["res://.godot/imported/club_waltz.ogg-9f40218efe16155efe219b3209d5dd
 
 [params]
 
-loop=false
+loop=true
 loop_offset=0
-bpm=0
+bpm=108.0
 beat_count=0
-bar_beats=4
+bar_beats=3

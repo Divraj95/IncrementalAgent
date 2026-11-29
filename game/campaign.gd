@@ -2,10 +2,23 @@ extends RefCounted
 ## Rules for a four-tour racing career. The dashboard owns input, elapsed time
 ## and disk I/O. A card is derived from its career seed and completed heat count.
 
+const StudBook = preload("res://game/stud_book.gd")
 const SAVE_VERSION := 1
 const VENUES := ["Clover Downs", "Bramblebank", "Saltwind Strand", "Lantern Summit"]
 const SURFACES := ["Spring turf", "Root-bound trail", "Tidal sand", "Mountain shale"]
 const TOURS := ["County Circuit", "Provincial Cup", "Royal Invitational", "Crown Championship"]
+const COURSE_RULES := [
+	"The clear rail pays a larger pace bonus.",
+	"Hold before a clear outside or rail call to spring off the bend.",
+	"A wide surge costs 2 grit and gives extra speed on clear sand.",
+	"Your final call has double the effect on this climb."
+]
+const TOUR_RULES := [
+	"Finish commissions to build your club's fame.",
+	"Read all three clear lines for 2 extra fame.",
+	"Winning with the longest price returns 30% extra.",
+	"Use three different calls to accelerate on the home straight."
+]
 const CONDITIONS := ["Firm going", "Morning mist", "Crosswind", "Rain-soft going"]
 const STYLES := ["Quick feet", "Strong stride", "Sure footing"]
 const COLORS := ["#e69770", "#a8c9ab", "#d9bb78"]
@@ -51,6 +64,8 @@ var card: Array = []
 var last_result: Dictionary = {}
 var ledger: Array = []
 
+var stud_book := StudBook.new()
+
 var _career_seed: int
 var _card_number := 0
 var _condition := 0
@@ -71,7 +86,8 @@ func stage_info() -> Dictionary:
 		"name": VENUES[stage], "surface": SURFACES[stage], "goal": _fame_goal(),
 		"season_name": TOURS[season],
 		"brief": "%s favours %s." % [CONDITIONS[_condition], STYLES[_favoured_style].to_lower()],
-		"commission": COMMISSIONS[_commission]
+		"commission": COMMISSIONS[_commission],
+		"course_rule": COURSE_RULES[stage], "tour_rule": TOUR_RULES[season]
 	}
 
 func _fame_goal() -> int:
@@ -168,25 +184,42 @@ func call_info() -> Dictionary:
 	var clear_line: int = _best_lines[section]
 	# One route is open. Calling that line spends grit; holding restores it.
 	# The middle line is represented by Hold, a free opportunity to recover.
+	var cue := ["Rail bonus", "Hold, then surge", "Wide costs 2", "Double last call"][stage] as String
 	return {
 		"prompt": FEATURES[stage][section], "options": ["Take rail", "Hold pace", "Go wide"],
-		"hint": "%s line clear · %d grit" % [LINES[clear_line].capitalize(), grit]
+		"hint": "%s clear · %d grit · %s" % [LINES[clear_line].capitalize(), grit, cue]
 	}
 
 func make_call(index: int) -> bool:
 	var section := _open_call()
 	if section < 0 or index < 0 or index > 2:
 		return false
+	_apply_call(section, index)
+	return true
+
+func _apply_call(section: int, index: int) -> void:
 	_calls[section] = index
+	var clear: bool = _best_lines[section] == index
+	var gain := 0.0
 	if index == 1:
 		grit = mini(3, grit + 1)
-		_boost += 0.18 if _best_lines[section] == 1 else 0.025
-	elif grit > 0:
-		grit -= 1
-		_boost += 0.36 if _best_lines[section] == index else -0.10
+		gain = 0.18 if clear else 0.025
 	else:
-		_boost -= 0.12
-	return true
+		var cost := 2 if stage == 2 and index == 2 else 1
+		if grit >= cost:
+			grit -= cost
+			gain = 0.36 if clear else -0.10
+			if clear and (stage == 0 and index == 0):
+				gain += 0.22
+			elif clear and stage == 1 and section > 0 and _calls[section - 1] == 1:
+				gain += 0.34
+			elif clear and cost == 2:
+				gain += 0.38
+		else:
+			gain = -0.12
+	_boost += gain * 2.0 if stage == 3 and section == 2 else gain
+	if season == 3 and _calls.has(0) and _calls.has(1) and _calls.has(2):
+		_boost += 0.48
 
 func _score(lane: int) -> float:
 	var score: float = _finish_scores[lane]
@@ -212,10 +245,7 @@ func positions() -> Array:
 func _earned_commission(winner: int) -> bool:
 	match _commission:
 		0:
-			for entrant in card:
-				if entrant.odds > card[pick].odds:
-					return false
-			return true
+			return _longest_price()
 		1:
 			return not _calls.has(-1)
 		2:
@@ -227,6 +257,12 @@ func _earned_commission(winner: int) -> bool:
 			return winner == pick
 	return false
 
+func _longest_price() -> bool:
+	for entrant in card:
+		if entrant.odds > card[pick].odds:
+			return false
+	return true
+
 func _settle() -> void:
 	var winner := 0
 	for lane in range(1, card.size()):
@@ -236,16 +272,30 @@ func _settle() -> void:
 	var payout := 0
 	if won:
 		wins += 1
-		payout = roundi(stake * float(card[pick].odds) * (1.0 + 0.08 * upgrades[2]))
+		var return_factor: float = 1.0 + 0.08 * upgrades[2]
+		if season == 2 and _longest_price():
+			return_factor *= 1.3
+		payout = roundi(stake * float(card[pick].odds) * return_factor)
 	var grant := 7 + prestige * 2 + stage
 	var bonus := _earned_commission(winner)
 	var earned: int = 4 + int(won) * 3 + upgrades[1] + int(bonus) * 2
+	var notes: Array[String] = []
+	if bonus:
+		notes.append("Commission +2 fame")
+	if season == 1 and _calls == _best_lines:
+		earned += 2
+		notes.append("Clean sweep +2 fame")
+	if season == 2 and won and _longest_price():
+		notes.append("Upset purse +30%")
+	if season == 3 and _calls.has(0) and _calls.has(1) and _calls.has(2):
+		notes.append("Crown flourish")
 	coins += grant + payout
 	fame += earned
 	total_races += 1
+	stud_book.record(total_races, card, winner, pick)
 	last_result = {
 		"winner": winner, "won": won, "payout": payout, "grant": grant, "fame": earned,
-		"note": "Commission earned · +2 fame" if bonus else "Appearance fee paid"
+		"note": " · ".join(notes) if not notes.is_empty() else "Appearance fee paid"
 	}
 	ledger.push_front({
 		"runner": card[pick].name, "won": won, "payout": payout, "grant": grant,
@@ -304,4 +354,108 @@ func buy_upgrade(index: int) -> bool:
 		return false
 	coins -= int(info.cost)
 	upgrades[index] += 1
+	return true
+
+## Store decisions and the seed. The card, grit, current split and pace modifiers
+## can be regenerated. Settled results are stored so a restore never pays twice.
+func to_dict() -> Dictionary:
+	return {
+		"version": SAVE_VERSION, "career_seed": _career_seed, "card_number": _card_number,
+		"season": season, "stage": stage, "coins": coins, "fame": fame, "wins": wins,
+		"total_races": total_races, "upgrades": upgrades.duplicate(), "phase": phase,
+		"elapsed": elapsed, "pick": pick, "stake": stake, "calls": _calls.duplicate(),
+		"last_result": last_result.duplicate(true), "ledger": ledger.duplicate(true),
+		"stud_book": stud_book.to_dict()
+	}
+
+func restore(data: Dictionary) -> bool:
+	if not _valid_save(data):
+		return false
+	_career_seed = int(data.career_seed)
+	_card_number = int(data.card_number)
+	season = int(data.season)
+	prestige = season
+	stage = int(data.stage)
+	coins = int(data.coins)
+	fame = int(data.fame)
+	wins = int(data.wins)
+	total_races = int(data.total_races)
+	upgrades = data.upgrades.map(func(n): return int(n))
+	phase = data.phase
+	finished = phase == "complete"
+	_draw_card()
+	elapsed = float(data.elapsed)
+	pick = int(data.pick)
+	stake = int(data.stake)
+	split = mini(2, floori(elapsed * 3.0 / race_duration()))
+	for section in 3:
+		var call_index := int(data.calls[section])
+		if call_index >= 0:
+			_apply_call(section, call_index)
+	last_result = data.last_result.duplicate(true)
+	ledger = data.ledger.duplicate(true)
+	stud_book.restore(data.get("stud_book", {}), total_races)
+	return true
+
+static func _integer(value: Variant, low: int, high: int) -> bool:
+	if typeof(value) not in [TYPE_INT, TYPE_FLOAT]:
+		return false
+	return is_finite(value) and value >= low and value <= high and floor(value) == value
+
+static func _valid_triplet(value: Variant, low: int, high: int) -> bool:
+	if not value is Array or value.size() != 3:
+		return false
+	for n in value:
+		if not _integer(n, low, high):
+			return false
+	return true
+
+static func _valid_save(data: Dictionary) -> bool:
+	if data.get("version") != SAVE_VERSION or not _integer(data.get("career_seed"), 0, 0xffffffff):
+		return false
+	for key in ["card_number", "total_races", "wins", "fame", "coins"]:
+		if not _integer(data.get(key), 0, 2147483647):
+			return false
+	if not _integer(data.get("season"), 0, 3) or not _integer(data.get("stage"), 0, 3):
+		return false
+	if not _valid_triplet(data.get("upgrades"), 0, 3) or not _valid_triplet(data.get("calls"), -1, 2):
+		return false
+	if data.get("phase") not in ["betting", "racing", "promotion", "result", "complete"]:
+		return false
+	if not _integer(data.get("stake"), 0, 100) or not _integer(data.get("pick"), -1, 2):
+		return false
+	if typeof(data.get("elapsed")) not in [TYPE_INT, TYPE_FLOAT]:
+		return false
+	var duration: float = 26.0 if data.card_number == 0 else 40.0 + 1.5 * (data.stage + data.season)
+	if not is_finite(data.elapsed) or data.elapsed < 0 or data.elapsed > duration:
+		return false
+	if data.wins > data.total_races:
+		return false
+	var settled: bool = data.phase in ["result", "promotion", "complete"]
+	if data.card_number + int(settled) != data.total_races:
+		return false
+	if data.phase == "betting" and (data.pick != -1 or data.stake != 0 or data.elapsed != 0 or data.coins < 1):
+		return false
+	if data.phase != "betting" and (data.pick < 0 or data.stake < 1):
+		return false
+	if settled and data.elapsed != duration:
+		return false
+	if not data.get("last_result") is Dictionary or not data.get("ledger") is Array or data.ledger.size() > 24:
+		return false
+	if settled or not data.last_result.is_empty():
+		if not _integer(data.last_result.get("winner"), 0, 2) or not data.last_result.get("won") is bool:
+			return false
+		if not data.last_result.get("note") is String:
+			return false
+		for key in ["payout", "grant", "fame"]:
+			if not _integer(data.last_result.get(key), 0, 2147483647):
+				return false
+	for entry in data.ledger:
+		if not entry is Dictionary or not entry.get("won") is bool:
+			return false
+		if not entry.get("runner") is String or not entry.get("venue") is String:
+			return false
+		for key in ["payout", "grant", "stake"]:
+			if not _integer(entry.get(key), 0, 2147483647):
+				return false
 	return true
